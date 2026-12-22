@@ -850,6 +850,20 @@ eq('work history leaves out customer details', JSON.stringify(wh).includes('cust
 await as(U.admin);
 await ok('an admin can read any vendor work history', `select vendor_work_history($1, 3)`, [U.vend]);
 
+// ---- 0011: vendor display picture ----
+await as(U.vend);
+await ok('a vendor can set their own display picture', `update vendors set photo_path = $1 where id = $2`, [U.vend + '/avatar-1.jpg', U.vend]);
+await bad('a vendor cannot point it at another folder', `update vendors set photo_path = $1 where id = $2`, [U.vend2 + '/avatar-1.jpg', U.vend], 'violates check constraint');
+await as(U.vend2);
+const stolen = await q(`update vendors set photo_path = $1 where id = $2 returning id`, [U.vend2 + '/x.jpg', U.vend]);
+eq('another vendor cannot change it', stolen.length, 0);
+await as(U.cust);
+const custSet = await q(`update vendors set photo_path = $1 where id = $2 returning id`, [U.vend + '/hack.jpg', U.vend]);
+eq('a customer cannot change it', custSet.length, 0);
+await asAnon();
+const pub = await q(`select photo_path from vendors where id = $1`, [U.vend]);
+log(pub.length === 1 && pub[0].photo_path === U.vend + '/avatar-1.jpg', 'anyone can read the display picture path', JSON.stringify(pub));
+
 await asOwner();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
