@@ -18,7 +18,6 @@ export async function VendorShell({ children }: { children: React.ReactNode }) {
     { href: "/vendor/availability", label: "Availability", locked: !live },
     { href: "/vendor/earnings", label: "Earnings", locked: !live },
     { href: "/vendor/reviews", label: "Reviews", locked: !live },
-    { href: "/vendor/messages", label: "Messages", locked: !live },
     { href: "/vendor/notifications", label: "Notifications", locked: !live },
     { href: "/vendor/profile", label: "Profile and verification" },
   ];

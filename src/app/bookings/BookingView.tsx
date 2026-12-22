@@ -2,6 +2,9 @@ import { createClient } from "@/lib/supabase/server";
 import { naira } from "@/lib/format";
 import { statusInfo, when, type Booking } from "@/lib/bookings";
 
+const PAYOUT: Record<string, string> = { none: "Not started", pending: "Waiting to be sent to your bank", paid: "Paid to your bank", failed: "Failed. ServiTrust will retry" };
+const REFUND: Record<string, string> = { none: "Not started", pending: "Being processed", refunded: "Refunded to you", failed: "Failed. ServiTrust will retry" };
+
 type Msg = { id: string; sender_id: string | null; kind: string; body: string | null; amount: number | null; created_at: string };
 
 // The booking summary and its history. The action buttons are passed in as children.
@@ -32,6 +35,13 @@ export async function BookingView({ b, role, userId, title, children }: {
             <tr><td>Job</td><td>{b.description}</td></tr>
             <tr><td>{role === "customer" ? "Your offer" : "Customer's offer"}</td><td>{naira(b.offer)}</td></tr>
             {b.quote ? <tr><td>{role === "customer" ? "Vendor's counter offer" : "Your counter offer"}</td><td>{naira(b.quote)}{b.quote_note ? ` · ${b.quote_note}` : ""}</td></tr> : null}
+            {b.arrived_at ? <tr><td>Vendor arrived</td><td>{when(b.arrived_at)}</td></tr> : null}
+            {b.completed_at ? <tr><td>Marked complete</td><td>{when(b.completed_at)}</td></tr> : null}
+            {b.status === "complete" && b.confirm_by ? <tr><td>Confirm by</td><td>{when(b.confirm_by)}</td></tr> : null}
+            {b.released_at ? <tr><td>Payment released</td><td>{when(b.released_at)}</td></tr> : null}
+            {b.status === "released" && role === "vendor" ? <tr><td>Your payout</td><td>{PAYOUT[b.payout_status] ?? b.payout_status}</td></tr> : null}
+            {b.status === "refunded" && role === "customer" ? <tr><td>Your refund</td><td>{REFUND[b.refund_status] ?? b.refund_status}</td></tr> : null}
+            {b.vendor_cancel_reason ? <tr><td>Cancelled because</td><td>{b.vendor_cancel_reason}</td></tr> : null}
             {b.agreed_price ? <tr><td>Agreed price</td><td><b>{naira(b.agreed_price)}</b></td></tr> : null}
             {b.agreed_price && role === "vendor" ? <tr><td>You receive</td><td><b>{naira(b.agreed_price)}</b> (the customer pays the ServiTrust fee on top)</td></tr> : null}
             {b.agreed_price && role === "customer" ? <tr><td>ServiTrust fee</td><td>{naira(fee)}</td></tr> : null}

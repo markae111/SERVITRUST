@@ -3,10 +3,6 @@ import { VendorShell } from "@/components/VendorShell";
 import { getVendorState, requireRole, vendorIsLive } from "@/lib/session";
 
 const SECTIONS: Record<string, string> = {
-  earnings: "Earnings",
-  reviews: "Reviews",
-  messages: "Messages",
-  notifications: "Notifications",
 };
 
 export default async function VendorSection(props: PageProps<"/vendor/[section]">) {

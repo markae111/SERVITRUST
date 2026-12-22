@@ -1,12 +1,14 @@
 import { naira } from "@/lib/format";
 
 export const BOOKING_COLS =
-  "id, customer_id, vendor_id, service_name, description, address, scheduled_for, offer, quote, quote_note, agreed_price, fee, status, decline_reason, respond_by, pay_by, created_at";
+  "id, customer_id, vendor_id, service_name, description, address, scheduled_for, offer, quote, quote_note, agreed_price, fee, status, decline_reason, respond_by, pay_by, created_at, arrived_at, completed_at, confirm_by, released_at, payout_status, refund_status, vendor_cancel_reason";
 
 export type Booking = {
   id: number; customer_id: string; vendor_id: string; service_name: string; description: string; address: string;
   scheduled_for: string; offer: number; quote: number | null; quote_note: string | null; agreed_price: number | null;
   fee: number | null; status: string; decline_reason: string | null; respond_by: string | null; pay_by: string | null; created_at: string;
+  arrived_at: string | null; completed_at: string | null; confirm_by: string | null; released_at: string | null;
+  payout_status: string; refund_status: string; vendor_cancel_reason: string | null;
 };
 
 export const when = (iso: string | null) =>
@@ -31,7 +33,7 @@ export function statusInfo(b: Pick<Booking, "status" | "respond_by" | "pay_by">,
         : { label: "Waiting for the customer", tone: "info", help: `The customer has until ${when(b.respond_by)} to answer your counter offer.` };
     case "agreed": return { label: "Price agreed: waiting for payment", tone: "info", help: c ? `Pay by ${when(b.pay_by)} to keep your slot.` : `The customer has until ${when(b.pay_by)} to pay.` };
     case "paid": return { label: "Paid: job booked", tone: "ok", help: "The money is held safely by ServiTrust until the job is done." };
-    case "complete": return { label: "Done: waiting for confirmation", tone: "info", help: "The customer has 24 hours to confirm, or payment is released automatically." };
+    case "complete": return { label: "Done: waiting for confirmation", tone: "info", help: c ? "Confirm the job if you are happy, or report a problem. If you do nothing, the payment is released automatically 24 hours after the job was marked complete." : "The customer has 24 hours to confirm, or the payment is released to you automatically." };
     case "released": return { label: "Completed and paid out", tone: "ok", help: "" };
     case "declined": return { label: "Declined", tone: "no", help: "" };
     case "withdrawn": return { label: "Withdrawn by customer", tone: "no", help: "" };
