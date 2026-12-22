@@ -139,3 +139,8 @@ On the vendor booking detail page, for a paid booking:
 - The file goes in the PUBLIC bucket `vendor-photos` at `<vendor id>/<file name>` (JPG, PNG or WebP, up to 5 MB). Use a new file name on every upload (for example with a timestamp), then delete the old file.
 - `vendors.photo_path` stores the path (it must start with the vendor's own id). Anyone can read it; only the vendor writes it. Show the picture with `supabase.storage.from('vendor-photos').getPublicUrl(path)`. With no picture, show the initials.
 - Show it on the vendor's own screens, in search cards, on the public profile and in the admin verification queue. Give it alt text (the business name).
+
+## Services, hours and search (Stage 2, no new migration)
+- `vendor_hours.weekday`: 0 = Sunday ... 6 = Saturday. A closed day has no row. Show Monday first.
+- `vendor_services` names are unique per vendor (checked in the app, case-insensitive) because a booking finds its warranty by service name.
+- Search shows only vendors that are approved and not suspended, and uses `vendor_trust()` for the score. Work history is never shown here (vendor and admin only).

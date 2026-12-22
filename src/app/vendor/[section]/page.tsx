@@ -4,8 +4,6 @@ import { getVendorState, requireRole, vendorIsLive } from "@/lib/session";
 
 const SECTIONS: Record<string, string> = {
   bookings: "Bookings",
-  services: "My services",
-  availability: "Availability",
   earnings: "Earnings",
   reviews: "Reviews",
   messages: "Messages",

@@ -22,6 +22,9 @@ export default async function Home() {
       <main className="st-page" style={{ textAlign: "center", paddingTop: 72 }}>
         <h1 style={{ fontSize: "var(--fs-h1)", fontWeight: 800, lineHeight: 1.15 }}>Trusted Services. Better Living.</h1>
         <p style={{ fontSize: "var(--fs-lead)", color: "var(--ink-600)" }}>Find trusted local vendors, agree a price, and pay safely.</p>
+        <div className="st-row" style={{ justifyContent: "center" }}>
+          <Link href="/vendors" className="st-btn st-outline">Browse vendors</Link>
+        </div>
         {!session ? (
           <div className="st-row" style={{ justifyContent: "center" }}>
             <Link href="/signup" className="st-btn st-primary">Create an account</Link>
