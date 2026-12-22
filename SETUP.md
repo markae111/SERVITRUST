@@ -15,7 +15,7 @@
 ## 3. Supabase
 1. Go to supabase.com, sign up, create a project named `servitrust` (pick a region close to Nigeria, such as Europe West).
 2. Save the database password somewhere safe.
-3. Open SQL Editor. Paste the contents of `supabase/migrations/0001_init.sql` and run it. Then do the same with `0002_functions.sql`, then `0003_hardening.sql`, then `0004_security_and_payment_fixes.sql`, then `0005_loophole_fixes.sql`, then `0006_final_checks.sql`, then `0007_trust_score_scope_proof.sql`, then `0008_warranty_claims.sql`, then `0009_reliability_score_work_history.sql`, then `0010_work_history_private.sql`, then `0011_vendor_photo.sql`. Order matters. Each must say Success.
+3. Open SQL Editor. Paste the contents of `supabase/migrations/0001_init.sql` and run it. Then do the same with `0002_functions.sql`, then `0003_hardening.sql`, then `0004_security_and_payment_fixes.sql`, then `0005_loophole_fixes.sql`, then `0006_final_checks.sql`, then `0007_trust_score_scope_proof.sql`, then `0008_warranty_claims.sql`, then `0009_reliability_score_work_history.sql`, then `0010_work_history_private.sql`, then `0011_vendor_photo.sql`, then `0012_offer_range.sql`. Order matters. Each must say Success.
 4. Project Settings -> API Keys: copy the Publishable key (sb_publishable_...). The Project URL is under the Connect button.
 5. Copy `.env.example` to `.env.local` and fill in the values. The Secret key (sb_secret_...) goes only in `.env.local` as SUPABASE_SECRET_KEY, never in chat.
 

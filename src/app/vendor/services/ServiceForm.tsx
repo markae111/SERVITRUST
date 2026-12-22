@@ -29,7 +29,7 @@ export function ServiceForm({ service, onDone }: { service?: ServiceValues; onDo
       {service?.id ? <input type="hidden" name="id" value={service.id} /> : null}
       <div className="st-grid2">
         <Field label="Service name" name="name" defaultValue={f?.name ?? service?.name ?? ""} placeholder="Fix a leaking tap" error={state.fieldErrors?.name} />
-        <Field label="Starting price (₦)" name="starting_price" defaultValue={f?.starting_price ?? service?.starting_price?.toString() ?? ""} placeholder="8000" error={state.fieldErrors?.starting_price} />
+        <Field label="Your price (₦)" name="starting_price" help="Your top price for this service. Customers can offer from 50% of it up to this price." defaultValue={f?.starting_price ?? service?.starting_price?.toString() ?? ""} placeholder="8000" error={state.fieldErrors?.starting_price} />
         <Field label="Warranty (days)" name="warranty_days" defaultValue={f?.warranty_days ?? String(service?.warranty_days ?? 0)} help="How long you will fix problems with this work for free. 0 means no warranty." error={state.fieldErrors?.warranty_days} />
       </div>
       <label className="st-field" htmlFor={`inc-${service?.id ?? "new"}`}>
@@ -69,7 +69,7 @@ export function ServiceRow({ service }: { service: ServiceValues & { id: string 
     <div className="st-card st-stack" style={{ gap: 8 }}>
       <div className="st-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
         <h3 className="st-h3">{service.name}</h3>
-        <b>From ₦{(service.starting_price ?? 0).toLocaleString("en-NG")}</b>
+        <b>₦{(service.starting_price ?? 0).toLocaleString("en-NG")}</b>
       </div>
       <p className="st-muted">{service.warranty_days ? `${service.warranty_days}-day warranty` : "No warranty"}{service.included ? ` · Includes: ${service.included}` : ""}</p>
       <div className="st-row">

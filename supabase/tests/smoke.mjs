@@ -105,6 +105,13 @@ await as(U.cust);
 eq('approved vendor visible to customers', (await q(`select count(*)::int c from vendors`))[0].c, 1);
 eq('customer sees zero audit rows', (await q(`select count(*)::int c from audit_log`))[0].c, 0);
 
+// the vendor's listed services (offers must be for a listed service, from 50% of its price up to the price)
+await asOwner();
+for (const [n, p] of [['Drain unblocking', 10000], ['Drain', 10000], ['Pipe fix', 8000], ['Tap repair', 6000], ['Pipe', 5000]]) {
+  await db.query(`insert into vendor_services(vendor_id,name,starting_price) values ($1,$2,$3)`, [U.vend, n, p]);
+}
+await as(U.cust);
+
 // ---- 3. booking flow A: offer -> counter -> accept -> pay -> complete -> confirm -> review
 await as(U.cust);
 const future = new Date(Date.now() + 86400000).toISOString();
@@ -705,7 +712,7 @@ await asOwner(); await db.query(`update vendors set status='approved' where id=$
 
 // ---- 0008: warranty and post-service complaints
 await asOwner();
-await db.query(`insert into vendor_services(vendor_id,name,starting_price,warranty_days,included) values ($1,'Pipe',5000,14,'Replace the pipe')`, [U.vend]);
+await db.query(`update vendor_services set warranty_days=14, included='Replace the pipe' where vendor_id=$1 and name='Pipe'`, [U.vend]);
 await as(U.vend);
 await bad('warranty cannot be over 365 days', `insert into vendor_services(vendor_id,name,starting_price,warranty_days) values ($1,'Long',1000,400)`, [U.vend], 'check');
 await ok('vendor can set any warranty up to 365 days', `insert into vendor_services(vendor_id,name,starting_price,warranty_days) values ($1,'Roof',1000,365)`, [U.vend]);
@@ -863,6 +870,22 @@ eq('a customer cannot change it', custSet.length, 0);
 await asAnon();
 const pub = await q(`select photo_path from vendors where id = $1`, [U.vend]);
 log(pub.length === 1 && pub[0].photo_path === U.vend + '/avatar-1.jpg', 'anyone can read the display picture path', JSON.stringify(pub));
+
+// ---- 0012: offer range (50% of the vendor's price up to the price)
+await asOwner();
+await q(`update settings set value='1000' where key in ('max_open_bookings','max_open_per_vendor')`);
+await as(U.cust);
+await bad('offer below 50% of the vendor price is refused', `select create_booking($1,'Tap repair','The bathroom tap keeps dripping','9 Lane',$2,2999)`, [U.vend, future], 'between');
+await bad('offer above the vendor price is refused', `select create_booking($1,'Tap repair','The bathroom tap keeps dripping','9 Lane',$2,6001)`, [U.vend, future], 'between');
+await bad('service must be one the vendor listed', `select create_booking($1,'Rocket repair','The bathroom tap keeps dripping','9 Lane',$2,3000)`, [U.vend, future], 'listed');
+await ok('offer of exactly 50% is accepted', `select create_booking($1,'Tap repair','The bathroom tap keeps dripping','9 Lane',$2,3000)`, [U.vend, future]);
+await ok('offer of the full price is accepted', `select create_booking($1,'tap repair','The bathroom tap keeps dripping','9 Lane',$2,6000)`, [U.vend, future]);
+await asOwner();
+await q(`update settings set value='80' where key='min_offer_percent'`);
+await as(U.cust);
+await bad('the percentage can be changed by an admin setting', `select create_booking($1,'Tap repair','The bathroom tap keeps dripping','9 Lane',$2,4000)`, [U.vend, future], 'between');
+await asOwner();
+await q(`update settings set value='50' where key='min_offer_percent'`);
 
 await asOwner();
 console.log(`\n${pass} passed, ${fail} failed`);
