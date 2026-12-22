@@ -68,7 +68,7 @@ export function SignupForm({ categories, loadError }: { categories: Category[]; 
 
       <div className="st-stack" style={{ gap: 6 }}>
         <label className="st-row st-muted" style={{ gap: 8, alignItems: "flex-start" }}>
-          <input type="checkbox" name="agree" style={{ marginTop: 4 }} /> <span>I agree to the Terms and Privacy Policy</span>
+          <input type="checkbox" name="agree" style={{ marginTop: 4 }} /> <span>I agree to the <a href="/terms" target="_blank" rel="noreferrer">Terms of use</a> and <a href="/privacy" target="_blank" rel="noreferrer">Privacy policy</a></span>
         </label>
         {err.agree ? <span className="st-err" role="alert">{err.agree}</span> : null}
       </div>

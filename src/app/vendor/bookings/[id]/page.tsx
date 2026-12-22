@@ -8,6 +8,7 @@ import { BookingView } from "@/app/bookings/BookingView";
 import { ChatBox, VendorActions } from "@/app/bookings/BookingActions";
 import { ProofUploader, ReportProblem, VendorJobActions } from "@/app/bookings/JobActions";
 import { ProofGallery } from "@/app/bookings/ProofGallery";
+import { WarrantyPanel } from "@/app/bookings/WarrantyPanel";
 
 export const metadata = { title: "Booking · ServiTrust" };
 
@@ -32,6 +33,7 @@ export default async function VendorBooking(props: PageProps<"/vendor/bookings/[
         {b.status === "paid" || b.status === "complete" ? <ProofUploader id={b.id} userId={s.id} /> : null}
         {["paid", "complete", "released", "disputed", "refunded"].includes(b.status) ? <ProofGallery bookingId={b.id} /> : null}
         {b.status === "paid" || b.status === "complete" ? <ReportProblem id={b.id} role="vendor" /> : null}
+        <WarrantyPanel b={b} role="vendor" />
         {chatOpen ? <div className="st-card st-stack"><h2 className="st-h3">Chat with the customer</h2><ChatBox id={b.id} role="vendor" /></div> : null}
       </BookingView>
     </VendorShell>

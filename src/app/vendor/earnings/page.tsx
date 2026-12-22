@@ -30,7 +30,7 @@ export default async function Earnings() {
         <div className="st-card st-stack" style={{ gap: 4 }}><span className="st-muted">Released to you</span><b className="st-h3">{naira(sum(released))}</b></div>
         <div className="st-card st-stack" style={{ gap: 4 }}><span className="st-muted">Already paid to your bank</span><b className="st-h3">{naira(sum(paid))}</b></div>
       </div>
-      <div className="st-banner info" role="note"><b>Payouts</b>You earn the agreed price in full. The ServiTrust fee is paid by the customer on top. Bank details and sending payouts are set up in the next stage.</div>
+      <div className="st-banner info" role="note"><b>Payouts</b>You earn the agreed price in full. The ServiTrust fee is paid by the customer on top. Add your bank account under Bank account in the menu so you can be paid.</div>
       <div className="st-card st-stack">
         <h2 className="st-h3">Released jobs</h2>
         {released.length === 0 ? <p className="st-muted">No released payments yet.</p> : null}

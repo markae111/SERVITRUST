@@ -10,6 +10,7 @@ import { ChatBox, CustomerActions } from "@/app/bookings/BookingActions";
 import { PayButton } from "@/app/bookings/PayButton";
 import { ConfirmJob, ReportProblem, ReviewForm } from "@/app/bookings/JobActions";
 import { ProofGallery } from "@/app/bookings/ProofGallery";
+import { WarrantyPanel } from "@/app/bookings/WarrantyPanel";
 import { PAY_MESSAGES, isPayResult } from "@/lib/payments";
 
 export const metadata = { title: "Booking · ServiTrust" };
@@ -47,6 +48,7 @@ export default async function CustomerBooking(props: PageProps<"/customer/bookin
         ) : null}
         {["paid", "complete", "released", "disputed", "refunded"].includes(b.status) ? <ProofGallery bookingId={b.id} /> : null}
         {b.status === "paid" || b.status === "complete" ? <ReportProblem id={b.id} role="customer" /> : null}
+        <WarrantyPanel b={b} role="customer" />
         {(b.status === "complete" || b.status === "released") && !myReview ? <ReviewForm id={b.id} /> : null}
         {myReview ? <div className="st-card st-stack" style={{ gap: 4 }}><h2 className="st-h3">Your review</h2><b>{myReview.rating} out of 5</b>{myReview.comment ? <p>{myReview.comment}</p> : null}</div> : null}
         {chatOpen ? <div className="st-card st-stack"><h2 className="st-h3">Chat with the vendor</h2><ChatBox id={b.id} role="customer" /></div> : null}

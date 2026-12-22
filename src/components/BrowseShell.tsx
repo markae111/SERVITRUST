@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { Logo } from "@/components/Logo";
+import { Footer } from "@/components/Footer";
 import { getSession, homeFor } from "@/lib/session";
 import { CUSTOMER_NAV } from "@/lib/nav";
 
@@ -27,6 +28,7 @@ export async function BrowseShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="st-page">{children}</main>
+      <Footer />
     </>
   );
 }

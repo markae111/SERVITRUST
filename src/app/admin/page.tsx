@@ -1,4 +1,5 @@
-import { AppShell } from "@/components/AppShell";
+import Link from "next/link";
+import { AdminShell } from "@/components/AdminShell";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/session";
 import { ReviewButtons } from "./ReviewButtons";
@@ -18,7 +19,7 @@ type PendingVendor = {
 };
 
 export default async function AdminHome() {
-  const s = await requireRole("admin");
+  await requireRole("admin");
   const supabase = await createClient();
 
   const { data } = await supabase.rpc("admin_list_vendors", { p_status: "pending" });
@@ -42,9 +43,32 @@ export default async function AdminHome() {
   const photoUrls = new Map<string, string | null>();
   for (const v of pending) photoUrls.set(v.id, await vendorPhotoUrl(v.photo_path));
 
+  const head = { count: "exact" as const, head: true };
+  const [dsp, pay, ref, rev] = await Promise.all([
+    supabase.from("disputes").select("id", head).is("resolved_at", null),
+    supabase.from("bookings").select("id", head).eq("status", "released").in("payout_status", ["pending", "failed"]),
+    supabase.from("bookings").select("id", head).eq("status", "refunded").in("refund_status", ["pending", "failed"]),
+    supabase.from("payments").select("id", head).in("status", ["needs_review", "rejected"]),
+  ]);
+  const cards: [string, number | null, string][] = [
+    ["Vendors to review", pending.length, "/admin"],
+    ["Open disputes", dsp.count, "/admin/disputes"],
+    ["Payouts waiting", pay.count, "/admin/payments"],
+    ["Refunds waiting", ref.count, "/admin/payments"],
+    ["Payments to check", rev.count, "/admin/payments"],
+  ];
+
   return (
-    <AppShell title="Admin" name={s.fullName} items={[{ href: "/admin", label: "Verification queue" }]}>
-      <h1 className="st-title">Verification queue</h1>
+    <AdminShell>
+      <h1 className="st-title">Admin overview</h1>
+      <div className="st-grid2">
+        {cards.map(([label, n, href]) => (
+          <Link key={label} href={href} className="st-card st-stack" style={{ gap: 4, textDecoration: "none", color: "inherit" }}>
+            <span className="st-muted">{label}</span><b className="st-h3">{n ?? "?"}</b>
+          </Link>
+        ))}
+      </div>
+      <h2 className="st-title">Verification queue</h2>
       {pending.length === 0 ? (
         <div className="st-card"><span className="st-tag ok">All clear</span><p className="st-muted">No vendors are waiting for review.</p></div>
       ) : (
@@ -82,6 +106,6 @@ export default async function AdminHome() {
           </section>
         ))
       )}
-    </AppShell>
+    </AdminShell>
   );
 }

@@ -1,14 +1,14 @@
 import { naira } from "@/lib/format";
 
 export const BOOKING_COLS =
-  "id, customer_id, vendor_id, service_name, description, address, scheduled_for, offer, quote, quote_note, agreed_price, fee, status, decline_reason, respond_by, pay_by, created_at, arrived_at, completed_at, confirm_by, released_at, payout_status, refund_status, vendor_cancel_reason";
+  "id, customer_id, vendor_id, service_name, description, address, scheduled_for, offer, quote, quote_note, agreed_price, fee, status, decline_reason, respond_by, pay_by, created_at, arrived_at, completed_at, confirm_by, released_at, payout_status, refund_status, vendor_cancel_reason, warranty_days, warranty_until";
 
 export type Booking = {
   id: number; customer_id: string; vendor_id: string; service_name: string; description: string; address: string;
   scheduled_for: string; offer: number; quote: number | null; quote_note: string | null; agreed_price: number | null;
   fee: number | null; status: string; decline_reason: string | null; respond_by: string | null; pay_by: string | null; created_at: string;
   arrived_at: string | null; completed_at: string | null; confirm_by: string | null; released_at: string | null;
-  payout_status: string; refund_status: string; vendor_cancel_reason: string | null;
+  payout_status: string; refund_status: string; vendor_cancel_reason: string | null; warranty_days: number; warranty_until: string | null;
 };
 
 export const when = (iso: string | null) =>
@@ -56,3 +56,15 @@ export const lagosIso = (date: string, time: string) => `${date}T${time}:00+01:0
 export function isLapsed(b: Pick<Booking, "status" | "respond_by">) {
   return (b.status === "requested" || b.status === "quoted") && !!b.respond_by && new Date(b.respond_by).getTime() < Date.now();
 }
+
+// Neutral wording for the admin screens.
+const ADMIN_STATUS: Record<string, string> = {
+  requested: "Waiting for vendor", quoted: "Counter offer sent", agreed: "Agreed, waiting for payment", paid: "Paid, job in progress",
+  complete: "Complete, waiting for confirmation", released: "Payment released", declined: "Declined", withdrawn: "Withdrawn",
+  expired: "Expired", disputed: "In dispute", refunded: "Refunded",
+};
+export const adminStatus = (s: string) => ADMIN_STATUS[s] ?? s;
+export const adminTone = (s: string): Tone =>
+  s === "disputed" ? "warn" : s === "released" || s === "paid" ? "ok" : ["declined", "withdrawn", "expired"].includes(s) ? "no" : "info";
+
+export const isFuture = (iso: string | null | undefined) => !!iso && new Date(iso).getTime() > Date.now();

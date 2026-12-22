@@ -39,6 +39,7 @@ export async function BookingView({ b, role, userId, title, children }: {
             {b.completed_at ? <tr><td>Marked complete</td><td>{when(b.completed_at)}</td></tr> : null}
             {b.status === "complete" && b.confirm_by ? <tr><td>Confirm by</td><td>{when(b.confirm_by)}</td></tr> : null}
             {b.released_at ? <tr><td>Payment released</td><td>{when(b.released_at)}</td></tr> : null}
+            {b.warranty_until ? <tr><td>Warranty until</td><td>{when(b.warranty_until)}</td></tr> : b.warranty_days ? <tr><td>Warranty</td><td>{b.warranty_days} days after the payment is released</td></tr> : null}
             {b.status === "released" && role === "vendor" ? <tr><td>Your payout</td><td>{PAYOUT[b.payout_status] ?? b.payout_status}</td></tr> : null}
             {b.status === "refunded" && role === "customer" ? <tr><td>Your refund</td><td>{REFUND[b.refund_status] ?? b.refund_status}</td></tr> : null}
             {b.vendor_cancel_reason ? <tr><td>Cancelled because</td><td>{b.vendor_cancel_reason}</td></tr> : null}

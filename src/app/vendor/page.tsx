@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { VendorShell } from "@/components/VendorShell";
 import { getVendorState, requireRole } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Vendor overview · ServiTrust" };
 
@@ -60,12 +61,41 @@ export default async function VendorOverview() {
       </div>
     );
   } else {
+    const supabase = await createClient();
+    const head = { count: "exact" as const, head: true };
+    const [ph, sv, hr, bk, nw] = await Promise.all([
+      supabase.from("vendors").select("photo_path").eq("id", s.id).maybeSingle(),
+      supabase.from("vendor_services").select("id", head).eq("vendor_id", s.id),
+      supabase.from("vendor_hours").select("weekday", head).eq("vendor_id", s.id),
+      supabase.from("vendor_bank_accounts").select("vendor_id", head).eq("vendor_id", s.id),
+      supabase.from("bookings").select("id", head).eq("vendor_id", s.id).eq("status", "requested"),
+    ]);
+    const todo: [string, boolean, string][] = [
+      ["Add a display picture", !!ph.data?.photo_path, "/vendor/profile"],
+      ["List at least one service with your price", (sv.count ?? 0) > 0, "/vendor/services"],
+      ["Set your working hours", (hr.count ?? 0) > 0, "/vendor/availability"],
+      ["Add your bank account to get paid", (bk.count ?? 0) > 0, "/vendor/bank"],
+    ];
     body = (
-      <div className="st-card">
-        <span className="st-tag ok">Approved</span>
-        <h2 className="st-h3">You are live</h2>
-        <p className="st-muted">Customers can now find you. Bookings, services and availability come in the next stages.</p>
-      </div>
+      <>
+        <div className="st-card st-stack">
+          <span className="st-tag ok">Approved</span>
+          <h2 className="st-h3">You are live</h2>
+          <p className="st-muted">Customers can find you in search and send you offers.</p>
+          {(nw.count ?? 0) > 0 ? (
+            <div className="st-banner warn" role="status"><b>{nw.count} new request{nw.count === 1 ? "" : "s"} waiting</b><Link href="/vendor/bookings">Reply now</Link>. Requests expire after 24 hours.</div>
+          ) : null}
+        </div>
+        <div className="st-card st-stack">
+          <h2 className="st-h3">Get ready for customers</h2>
+          {todo.map(([label, done, href]) => (
+            <div key={label} className="st-row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+              <span>{label}</span>
+              {done ? <span className="st-tag ok">Done</span> : <Link href={href} className="st-btn st-outline">Do this</Link>}
+            </div>
+          ))}
+        </div>
+      </>
     );
   }
 
