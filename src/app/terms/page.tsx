@@ -27,7 +27,7 @@ export default function Terms() {
         <p>Refunds are described in the Refunds and disputes page. A vendor who cancels a paid job causes a full refund to the customer, and the cancellation counts against the vendor&apos;s Trust Score.</p>
       </Section>
       <Section h="8. Fair use">
-        <p>You must not use ServiTrust to cheat, harass, share false reviews, or take the deal outside ServiTrust to avoid the fee. Phone numbers, emails and links in chat are blocked until payment. ServiTrust may suspend accounts that break these rules.</p>
+        <p>You must not use ServiTrust to cheat, harass, share false reviews, or take the deal outside ServiTrust to avoid the fee. ServiTrust may suspend accounts that break these rules.</p>
       </Section>
       <Section h="9. Reviews and Trust Score">
         <p>Only customers who completed a booking can review it. The Trust Score is worked out from recorded activity: reviews, completed jobs, on-time arrivals, quick replies and agreed jobs kept. ServiTrust may remove reviews that break these terms.</p>

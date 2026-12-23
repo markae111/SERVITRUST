@@ -12,7 +12,7 @@ export default function Refunds() {
         <p>If a vendor cancels a paid job, you are refunded in full (the price and the ServiTrust fee).</p>
       </Section>
       <Section h="If you are not happy with the job">
-        <p>Do not confirm the job. Press Report a problem within 24 hours of the vendor marking it complete. The payment is held while ServiTrust looks at both sides, the chat and the photos. ServiTrust then decides either to refund you or to pay the vendor, and records the reason. The decision is final within ServiTrust, and does not stop you using other legal rights.</p>
+        <p>Do not confirm the job. Press Report a problem within 24 hours of the vendor marking it complete. The payment is held while ServiTrust looks at both sides and the photos. ServiTrust then decides either to refund you or to pay the vendor, and records the reason. The decision is final within ServiTrust, and does not stop you using other legal rights.</p>
       </Section>
       <Section h="If you do nothing">
         <p>If you do not confirm or report a problem within 24 hours, the payment is released to the vendor automatically.</p>

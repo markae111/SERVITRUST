@@ -10,7 +10,7 @@ import { guard } from "@/lib/guard";
 const guardedSave = guard<ServiceState>(saveService);
 const guardedDelete = guard<ServiceState>(deleteService);
 
-export type ServiceValues = { id?: string; name: string; starting_price: number | null; warranty_days: number; included: string | null };
+export type ServiceValues = { id?: string; name: string; starting_price: number | null; warranty_days: number; included: string | null; duration_minutes?: number | null };
 
 // Adds a service, or edits one when it has an id.
 export function ServiceForm({ service, onDone }: { service?: ServiceValues; onDone?: () => void }) {
@@ -30,6 +30,14 @@ export function ServiceForm({ service, onDone }: { service?: ServiceValues; onDo
       <div className="st-grid2">
         <Field label="Service name" name="name" defaultValue={f?.name ?? service?.name ?? ""} placeholder="Fix a leaking tap" error={state.fieldErrors?.name} />
         <Field label="Your price (₦)" name="starting_price" help="Your top price for this service. Customers can offer from 50% of it up to this price." defaultValue={f?.starting_price ?? service?.starting_price?.toString() ?? ""} placeholder="8000" error={state.fieldErrors?.starting_price} />
+        <label className="st-field" htmlFor={`dur-${service?.id ?? "new"}`}>
+          How long it takes
+          <select id={`dur-${service?.id ?? "new"}`} name="duration_minutes" className="st-input" defaultValue={f?.duration_minutes ?? String(service?.duration_minutes ?? "")}>
+            <option value="">Not set</option>
+            {[30, 60, 90, 120, 180, 240, 300, 360, 480].map((m) => <option key={m} value={m}>{m < 60 ? `${m} min` : m % 60 === 0 ? `${m / 60} hr${m === 60 ? "" : "s"}` : `${m / 60} hrs`}</option>)}
+          </select>
+          {state.fieldErrors?.duration_minutes ? <span className="st-err" role="alert">{state.fieldErrors.duration_minutes}</span> : null}
+        </label>
         <Field label="Warranty (days)" name="warranty_days" defaultValue={f?.warranty_days ?? String(service?.warranty_days ?? 0)} help="How long you will fix problems with this work for free. 0 means no warranty." error={state.fieldErrors?.warranty_days} />
       </div>
       <label className="st-field" htmlFor={`inc-${service?.id ?? "new"}`}>

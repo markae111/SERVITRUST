@@ -44,23 +44,22 @@ export function PhotoUpload({ userId, currentPath, currentUrl, name }: { userId:
   }
 
   const shown = preview ?? currentUrl;
+  const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return (
-    <div className="st-row" style={{ alignItems: "flex-start", gap: 20 }}>
+    <div className="r">
       {shown ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={shown} alt={`${name} display picture`} style={{ width: 96, height: 96, borderRadius: "50%", objectFit: "cover", background: "var(--sand-100)" }} />
+        <img src={shown} alt={`${name} display picture`} style={{ width: 88, height: 88, borderRadius: 44, objectFit: "cover" }} />
       ) : (
-        <span aria-hidden="true" style={{ width: 96, height: 96, borderRadius: "50%", display: "grid", placeItems: "center", background: "var(--sand-100)", color: "var(--ink-600)", fontSize: 14, textAlign: "center" }}>No picture</span>
+        <div style={{ width: 88, height: 88, borderRadius: 44, background: "var(--on-dark)", display: "grid", placeItems: "center", fontWeight: 700, color: "var(--ink-700)", fontSize: 28 }} role="img" aria-label="Photo preview">{ini}</div>
       )}
-      <div className="st-stack" style={{ gap: 8, flex: 1, minWidth: 220 }}>
-        <label className="st-field" htmlFor="photo-file">
-          {currentPath ? "Change your display picture" : "Add a display picture"}
-          <input id="photo-file" ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="st-input" disabled={busy}
+      <div><b>Profile photo or logo</b>
+        <p className="m" style={{ margin: "2px 0 8px" }}>Customers see this on your vendor page. JPG or PNG, up to 5 MB</p>
+        <label className="o" style={{ display: "inline-flex", alignItems: "center", cursor: "pointer" }}>{busy ? "Uploading..." : "Upload photo"}
+          <input id="photo-file" ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
-          <span className="st-help">JPG, PNG or WebP, up to 5 MB. Customers see this picture on your profile. A clear photo of you or your logo works best.</span>
         </label>
-        {busy ? <p role="status" className="st-row st-muted"><span className="st-spin" aria-hidden="true" /> Uploading…</p> : null}
-        {error ? <p className="st-err" role="alert">{error}</p> : null}
+        {error ? <span className="field-err" role="alert" style={{ display: "block" }}>{error}</span> : null}
       </div>
     </div>
   );

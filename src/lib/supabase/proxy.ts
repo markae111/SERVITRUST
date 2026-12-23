@@ -26,9 +26,9 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Checks the sign-in token on this server where it can, instead of asking Supabase over the internet every time.
+  const { data: auth } = await supabase.auth.getClaims();
+  const user = auth?.claims?.sub ? auth.claims : null;
 
   const path = request.nextUrl.pathname;
   const needsLogin = PRIVATE.some((p) => path === p || path.startsWith(p + "/"));

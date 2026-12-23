@@ -9,7 +9,7 @@ export default function Privacy() {
         <ul>
           <li>Your name, email address, phone number and password (the password is stored in a protected form, never as plain text).</li>
           <li>For vendors: business details, a photo of your ID, your display picture and your bank account details.</li>
-          <li>Your bookings, offers, chat messages, job photos, reviews and reports.</li>
+          <li>Your bookings, offers, job photos, reviews and reports.</li>
           <li>Payment records. Card details go to our payment provider and are not stored by ServiTrust.</li>
         </ul>
       </Section>
@@ -18,7 +18,7 @@ export default function Privacy() {
       </Section>
       <Section h="Who sees it">
         <ul>
-          <li>Vendors see what they need to do the job, such as the address and description. Contact details are hidden in chat until payment.</li>
+          <li>Vendors see what they need to do the job, such as the address and description.</li>
           <li>The public sees a vendor&apos;s business name, picture, services, prices, hours, Trust Score and reviews. The vendor&apos;s ID and bank details are never public.</li>
           <li>ServiTrust admins see account, booking and evidence details when needed to review vendors, payments and disputes.</li>
           <li>Our service providers process data for us: Supabase (database and sign-in), Flutterwave (payments) and our web host. We do not sell your data.</li>

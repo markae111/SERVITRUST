@@ -10,7 +10,7 @@ export default async function SignupPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.from("categories").select("id, name").eq("active", true).order("name");
   return (
-    <AuthShell>
+    <AuthShell wide>
       <div className="st-card">
         <h1 className="st-title">Create an account</h1>
         <SignupForm categories={data ?? []} loadError={error ? error.message : null} />

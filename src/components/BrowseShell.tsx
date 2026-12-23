@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
-import { Logo } from "@/components/Logo";
+import { PublicHeader } from "@/components/PublicHeader";
 import { Footer } from "@/components/Footer";
-import { getSession, homeFor } from "@/lib/session";
+import { getSession } from "@/lib/session";
 import { CUSTOMER_NAV } from "@/lib/nav";
 
 // The frame for pages anyone can open (search, vendor profiles).
@@ -14,19 +13,7 @@ export async function BrowseShell({ children }: { children: React.ReactNode }) {
   }
   return (
     <>
-      <header className="st-top">
-        <Logo />
-        <div className="st-row">
-          {s ? (
-            <Link href={homeFor(s.role)} className="st-btn st-primary">Go to my dashboard</Link>
-          ) : (
-            <>
-              <Link href="/login" className="st-btn st-outline">Log in</Link>
-              <Link href="/signup" className="st-btn st-primary">Sign up</Link>
-            </>
-          )}
-        </div>
-      </header>
+      <PublicHeader />
       <main className="st-page">{children}</main>
       <Footer />
     </>

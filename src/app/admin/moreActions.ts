@@ -75,6 +75,8 @@ export async function decideClaim(_p: AdminState, fd: FormData): Promise<AdminSt
 // Practice mode only: pretend the money was sent. Real transfers use Flutterwave and come before going live.
 export async function markSentTest(_p: AdminState, fd: FormData): Promise<AdminState> {
   await requireRole("admin");
+  const { data: role } = await (await createClient()).rpc("my_admin_role");
+  if (role !== "super_admin" && role !== "finance") return { error: "Your admin role is not allowed to do this." };
   if (paymentMode() !== "simulated") return { error: "Practice payouts are switched off." };
   const f = typed(fd);
   const id = Number(f.booking_id);

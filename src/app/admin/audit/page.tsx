@@ -1,49 +1,70 @@
 import { AdminShell } from "@/components/AdminShell";
-import { requireRole } from "@/lib/session";
+import { DataTable, type Row } from "@/components/admin/DataTable";
+import { ExportCsv } from "@/components/admin/ExportCsv";
+import { requireAdminCan } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
-import { when } from "@/lib/bookings";
+import { naira } from "@/lib/format";
+import { dmyTime } from "@/lib/adminFmt";
 
 export const metadata = { title: "Audit log · ServiTrust" };
 
-const LABEL: Record<string, string> = {
-  vendor_approved: "Approved a vendor", vendor_rejected: "Sent a vendor back", vendor_approve: "Approved a vendor", vendor_reject: "Sent a vendor back", warranty_claim_resolved: "Resolved a warranty claim", vendor_suspend: "Suspended a vendor", vendor_reinstate: "Reinstated a vendor",
-  user_suspend: "Suspended an account", user_reinstate: "Reinstated an account", dispute_resolved: "Resolved a dispute",
-  payout_paid: "Payout sent", payout_failed: "Payout failed", payout_pending: "Payout reset", refund_refunded: "Refund sent", refund_failed: "Refund failed",
-  vendor_cancelled_job: "Vendor cancelled a job",
+type Entry = { id: string; created_at: string; actor_name: string; action: string; target_type: string | null; target_id: string | null; detail: Record<string, unknown> | null };
+const LABEL: Record<string, [string, string]> = {
+  vendor_approve: ["Vendor approved", "t-ok"], vendor_reject: ["Vendor rejected", "t-no"],
+  user_suspend: ["Account suspended", "t-no"], vendor_suspend: ["Account suspended", "t-no"],
+  user_reinstate: ["Account reinstated", "t-ok"], vendor_reinstate: ["Account reinstated", "t-ok"],
+  dispute_resolved: ["Dispute resolved", "t-info"], warranty_claim_resolved: ["Dispute resolved", "t-info"],
+  refund_refunded: ["Payment refunded", "t-info"], payout_paid: ["Payment released", "t-ok"],
+  role_changed: ["Role changed", "t-warn"], admin_invited: ["Role changed", "t-warn"], setting_changed: ["Setting changed", "t-warn"],
+  category_edited: ["Category edited", "t-info"], category_added: ["Category edited", "t-info"],
 };
+const SETTING: Record<string, string> = { service_fee_percent: "Platform fee", free_cancel_hours: "Free cancellation window", auto_release_hours: "Auto-release window", pay_card: "Card payments", pay_transfer: "Bank transfer", cancel_policy: "Cancellation policy", notify_admin_vendors: "Admin emails: vendors", notify_admin_disputes: "Admin emails: disputes", notify_admin_payouts: "Admin emails: payouts", area_benin: "Service area: Benin City", area_lagos: "Service area: Lagos" };
+const RL: Record<string, string> = { super_admin: "Super admin", verifier: "Verifier", support: "Support agent", finance: "Finance" };
 
 export default async function AdminAudit() {
-  await requireRole("admin");
+  await requireAdminCan("audit");
   const supabase = await createClient();
-  const [log, cron] = await Promise.all([
-    supabase.from("audit_log").select("id, actor_id, action, target_type, target_id, detail, created_at").order("created_at", { ascending: false }).limit(100),
-    supabase.rpc("admin_cron_status"),
-  ]);
-  const rows = log.data ?? [];
-  const actors = [...new Set(rows.map((r) => r.actor_id).filter(Boolean))] as string[];
-  const { data: ppl } = actors.length ? await supabase.from("profiles").select("id, full_name").in("id", actors) : { data: [] };
-  const name = new Map((ppl ?? []).map((p) => [p.id, p.full_name || "No name"]));
-  const jobs = (cron.data ?? []) as { job: string; schedule: string; last_status: string | null; last_run: string | null }[];
+  const { data, error } = await supabase.rpc("admin_audit_list", { p_limit: 300 });
+  const log = (data ?? []) as Entry[];
+  const pids = [...new Set(log.filter((l) => ["vendor", "user", "admin"].includes(l.target_type ?? "")).map((l) => l.target_id as string))];
+  const { data: names } = pids.length ? await supabase.from("profiles").select("id, full_name").in("id", pids) : { data: [] };
+  const nm = new Map((names ?? []).map((n) => [n.id as string, n.full_name as string]));
+  const vn = pids.length ? await supabase.from("vendors").select("id, business_name").in("id", pids) : { data: [] };
+  for (const v of vn.data ?? []) nm.set(v.id as string, v.business_name as string);
+
+  const rows: Row[] = log.map((l) => {
+    const d = l.detail ?? {};
+    const [label, cls] = LABEL[l.action] ?? [l.action.replace(/_/g, " "), "t-info"];
+    let target = l.target_id ?? "";
+    if (l.target_type === "booking") target = `Booking #${l.target_id}`;
+    else if (l.target_type === "dispute") target = `Booking #${d.booking ?? ""}`;
+    else if (l.target_type === "setting") target = SETTING[l.target_id ?? ""] ?? (l.target_id ?? "");
+    else if (l.target_type === "category") target = String(d.name ?? `Category ${l.target_id}`);
+    else if (nm.get(l.target_id ?? "")) target = nm.get(l.target_id ?? "") as string;
+    else if (d.name) target = String(d.name);
+    let reason = String(d.reason ?? d.note ?? "");
+    if (l.action === "role_changed") reason = `Moved from ${RL[String(d.from)] ?? d.from} to ${RL[String(d.to)] ?? d.to}.`;
+    if (l.action === "admin_invited") reason = `Invited as ${RL[String(d.to)] ?? d.to}.`;
+    if (l.action === "setting_changed") reason = l.target_id === "cancel_policy" ? "Policy text updated." : `Changed from ${d.from ?? "not set"} to ${d.to}${l.target_id === "service_fee_percent" ? "%" : ""}.`;
+    if (l.action === "dispute_resolved") reason = `${d.outcome === "refund_customer" ? "Refunded to customer" : "Released to vendor"}. ${String(d.note ?? "")}`.trim();
+    if (l.action === "refund_refunded" || l.action === "payout_paid") reason = `Reference ${d.reference ?? ""}`;
+    void naira;
+    return {
+      id: l.id, name: target, filter: label, search: `${l.actor_name} ${target} ${reason}`,
+      cells: { time: dmyTime(l.created_at), admin: l.actor_name, action: <span className={`t ${cls}`}>{label}</span>, target: <b>{target}</b>, reason },
+      sort: { time: l.created_at, admin: l.actor_name, action: label },
+    };
+  });
+  const csv = rows.map((r) => [String(r.cells.time), String(r.cells.admin), String((r.filter as string) ?? ""), r.name, String(r.cells.reason)]);
   return (
-    <AdminShell>
-      <h1 className="st-title">Audit log</h1>
-      <p className="st-muted">Every admin action and money change is recorded here. It cannot be edited.</p>
-      {log.error ? <div className="st-banner err" role="alert"><b>Could not load the log</b>Check your internet connection and refresh the page.</div> : null}
-      <div className="st-card st-stack">
-        {rows.length === 0 ? <p className="st-muted">Nothing recorded yet.</p> : null}
-        {rows.map((r) => (
-          <div key={r.id} className="st-stack" style={{ gap: 2, paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>
-            <b>{LABEL[r.action] ?? r.action}</b>
-            <span className="st-muted">{when(r.created_at)} · {r.actor_id ? name.get(r.actor_id) ?? "Unknown" : "System"}{r.target_type ? ` · ${r.target_type} ${r.target_id ?? ""}` : ""}</span>
-            {r.detail && Object.keys(r.detail as object).length ? <span className="st-muted">{Object.entries(r.detail as Record<string, unknown>).map(([k, v]) => `${k}: ${String(v ?? "")}`).join(" · ")}</span> : null}
-          </div>
-        ))}
-      </div>
-      <div className="st-card st-stack">
-        <h2 className="st-h3">Background jobs</h2>
-        <p className="st-muted">These release payments after 24 hours and expire old requests. If this list is empty, turn on pg_cron in Supabase (Database, then Extensions).</p>
-        {jobs.length === 0 ? <span className="st-tag warn">No scheduled jobs found</span> : null}
-        {jobs.map((j) => <p key={j.job}><b>{j.job}</b> · {j.schedule} · last run {j.last_run ? when(j.last_run) : "never"} · {j.last_status ?? "no result yet"}</p>)}
+    <AdminShell active="audit">
+      <div className="r" style={{ justifyContent: "space-between" }}><h1 className="h2" style={{ margin: 0, fontSize: 28 }}>Audit log</h1><ExportCsv rows={csv} /></div>
+      <p className="m">A permanent record of who did what. Entries cannot be edited or deleted.</p>
+      <div className="c g">
+        {error ? <div className="banner err" role="alert"><div><b>Could not load the audit log</b>Check your internet connection and refresh the page.</div></div> : null}
+        <DataTable searchLabel="Search the audit log" placeholder="Search by admin, target or reason" noun="recent entries" sortKey="time" dir={-1}
+          filter={{ label: "Action", options: ["Vendor approved", "Vendor rejected", "Account suspended", "Account reinstated", "Dispute resolved", "Payment refunded", "Role changed", "Setting changed", "Category edited"] }}
+          cols={[{ key: "time", label: "When", sort: true }, { key: "admin", label: "Admin", sort: true }, { key: "action", label: "Action", sort: true }, { key: "target", label: "Target" }, { key: "reason", label: "Reason" }]} rows={rows} />
       </div>
     </AdminShell>
   );

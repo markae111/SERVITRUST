@@ -188,5 +188,5 @@ export async function resetPassword(_prev: FormState, formData: FormData): Promi
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/");
 }

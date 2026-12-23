@@ -1,6 +1,8 @@
 /* ServiTrust design tokens (single source of truth).
    Copy these values into your app theme. Every screen in this project uses them. */
 :root{
+  --grad-terra:linear-gradient(135deg,#E5774F 0%,#CC5A32 32%,#AD4322 68%,#82301A 100%);
+  --grad-terra-soft:linear-gradient(135deg,#D8683F 0%,#B44A28 55%,#8F3A1E 100%);
   /* Brand */
   --primary:#B04A2A;            /* links, outline buttons, key text on light */
   --primary-500:#BC5731;        /* gradient start for filled buttons */
@@ -14,28 +16,28 @@
   --focus-ring:#F0B79B;
 
   /* Neutrals (warm) */
-  --ink-900:#2B1D16;            /* main text */
-  --ink-800:#3A2E27;
-  --ink-700:#4A3B30;
-  --ink-600:#5E4A3E;            /* muted text (7.4:1 on cream) */
-  --ink-500:#6B5C50;            /* disabled text on --disabled-bg (5.2:1) */
-  --ink-400:#8A7A66;            /* control borders (4.1:1 on white) */
-  --line-strong:#CFC3B2;
-  --line-hover:#B9AD9B;
-  --line:#E8DFD0;
-  --line-soft:#EEE6D8;
-  --bg-page:#F8F1E4;            /* cream page background */
-  --bg-soft:#FBF8F2;
+  --ink-900:#1B1F24;            /* main text */
+  --ink-800:#2A2F36;
+  --ink-700:#3B424B;
+  --ink-600:#525A65;            /* muted text (7.4:1 on cream) */
+  --ink-500:#66707C;            /* disabled text on --disabled-bg (5.2:1) */
+  --ink-400:#7C8693;            /* control borders (4.1:1 on white) */
+  --line-strong:#C9CED6;
+  --line-hover:#AEB5C0;
+  --line:#E4E7EC;
+  --line-soft:#EEF0F4;
+  --bg-page:#FFFFFF;            /* cream page background */
+  --bg-soft:#F7F8FA;
   --surface:#FFFFFF;
-  --disabled-bg:#EFE7DA;
-  --sand-100:#F4E6D3;           /* tags, avatars */
-  --sand-200:#E8D2B8;
-  --on-dark:#EDE3D2;
-  --dark-700:#32261F;           /* sidebar */
-  --dark-800:#2E241E;           /* footer */
-  --dark-900:#17100C;
-  --dark-950:#3B2217;
-  --brown-700:#5A3320;
+  --disabled-bg:#F1F2F4;
+  --sand-100:#F3F4F6;           /* tags, avatars */
+  --sand-200:#E5E7EB;
+  --on-dark:#FFEDE2;
+  --dark-700:#B9552F;           /* sidebar */
+  --dark-800:#A8461F;           /* footer */
+  --dark-900:#6B2812;
+  --dark-950:#8F3A1E;
+  --brown-700:#3B424B;
 
   /* Status */
   --success:#1F5C39;            /* text */
@@ -54,13 +56,13 @@
   --star:#B06A00;               /* rating stars (3.8:1 on cream, 4.3:1 on white) */
 
   /* Shadows */
-  --shadow-card:0 1px 2px rgba(43,29,22,.06),0 8px 24px rgba(43,29,22,.08);
-  --shadow-card-hover:0 2px 4px rgba(43,29,22,.08),0 14px 32px rgba(43,29,22,.14);
-  --shadow-nav:0 2px 12px rgba(43,29,22,.08);
-  --shadow-btn:0 4px 10px rgba(122,46,20,.22);
-  --shadow-btn-hover:0 8px 18px rgba(122,46,20,.28);
-  --shadow-input:inset 0 1px 2px rgba(43,29,22,.05);
-  --shadow-sidebar:4px 0 16px rgba(23,16,12,.18);
+  --shadow-card:0 1px 2px rgba(20,24,30,.05),0 8px 24px rgba(20,24,30,.06);
+  --shadow-card-hover:0 2px 4px rgba(20,24,30,.06),0 14px 32px rgba(20,24,30,.10);
+  --shadow-nav:0 1px 0 rgba(20,24,30,.06);
+  --shadow-btn:0 6px 14px rgba(150,60,28,.32);
+  --shadow-btn-hover:0 10px 22px rgba(150,60,28,.38);
+  --shadow-input:inset 0 1px 2px rgba(20,24,30,.05);
+  --shadow-sidebar:4px 0 16px rgba(20,24,30,.06);
 
   /* Type scale (Inter) */
   --fs-caption:13px;            /* tags, helper text */
