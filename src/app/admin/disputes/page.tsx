@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { naira } from "@/lib/format";
 import { ProofGallery } from "@/app/bookings/ProofGallery";
 import { resolveCase } from "../ui";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "Reports and disputes · ServiTrust" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -60,7 +61,7 @@ export default async function AdminDisputes(props: PageProps<"/admin/disputes">)
               <div className="r"><span className="m">Payment status</span><span className={`t ${hold(cur)[1]}`}>{hold(cur)[0]}</span></div>
               {!cur.resolved_at ? <span className="m">This payment stays held by ServiTrust until you resolve the case.</span> : null}</div>
             {!cur.resolved_at && can ? (
-              <form action={resolveCase} className="g" style={{ gap: 12 }}>
+              <form action={resolveCase} className="g" style={{ gap: 12 }}><FormMemory id="resolve" />
                 <input type="hidden" name="dispute_id" value={cur.id as string} />
                 <label className="m">Resolution<select className="i" name="res" defaultValue="refund"><option value="refund">Refund customer in full</option><option value="pay">Pay vendor in full</option></select></label>
                 <label className="m">Message to the customer<textarea className="i" name="cust" rows={3} placeholder="Explain the outcome and any refund" required minLength={5} /></label>

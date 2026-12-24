@@ -1,15 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import { FormError } from "@/components/FormError";
 import { guard } from "@/lib/guard";
 import { reviewVendor, type ReviewState } from "@/app/admin/actions";
+import { KeepForm, useKeptStatus } from "@/components/KeepForm";
 
 const guardedReview = guard<ReviewState>(reviewVendor);
 
 function Decision({ value, label, pendingLabel, className }: { value: string; label: string; pendingLabel: string; className: string }) {
-  const { pending, data } = useFormStatus();
+  const { pending, data } = useKeptStatus();
   const mine = pending && data?.get("decision") === value;
   return (
     <button type="submit" name="decision" value={value} className={className} disabled={pending} aria-busy={mine}>
@@ -19,9 +19,9 @@ function Decision({ value, label, pendingLabel, className }: { value: string; la
 }
 
 export function ReviewButtons({ vendorId }: { vendorId: string }) {
-  const [state, action] = useActionState<ReviewState, FormData>(guardedReview, {});
+  const [state, action, actionPending] = useActionState<ReviewState, FormData>(guardedReview, {});
   return (
-    <form action={action} className="st-stack" style={{ gap: 10 }}>
+    <KeepForm action={action} pending={actionPending} className="st-stack" style={{ gap: 10 }}>
       <input type="hidden" name="vendor_id" value={vendorId} />
       <FormError error={state.error} network={state.network} title="Could not save" />
       {state.done ? <div className="st-banner ok" role="status">{state.done}</div> : null}
@@ -33,6 +33,6 @@ export function ReviewButtons({ vendorId }: { vendorId: string }) {
         <Decision value="approve" label="Approve" pendingLabel="Approving…" className="st-btn st-primary" />
         <Decision value="reject" label="Send back" pendingLabel="Sending…" className="st-btn st-outline" />
       </div>
-    </form>
+    </KeepForm>
   );
 }

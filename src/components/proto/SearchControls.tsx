@@ -3,14 +3,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { matchCats } from "./HeroSearch";
-import { AREAS } from "@/lib/areas";
+import type { AreaGroup } from "@/lib/areas";
 
 export type SearchValues = { q: string; category: string; state: string; area: string; rating: string; avail: boolean; sort: string };
 type Cat = { id: number; name: string };
 
 // The title row, sort box and filter panel from the prototype's Find services page.
 // The top bar, the title row and the filters stay in place. Only the list of vendors scrolls.
-export function SearchControls({ values, cats, count, title, active, children }: { values: SearchValues; cats: Cat[]; count: number; title: string; active: string; children: React.ReactNode }) {
+export function SearchControls({ values, areaGroups, cats, count, title, active, children }: { values: SearchValues; areaGroups: AreaGroup[]; cats: Cat[]; count: number; title: string; active: string; children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const [typed, setTyped] = useState(values.q);
@@ -54,7 +54,7 @@ export function SearchControls({ values, cats, count, title, active, children }:
           </div>
           <label className="m">Category<select className="i" value={values.category} onChange={(e) => go({ category: e.target.value })}><option value="">All categories</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <label className="m">State<select className="i" value={values.state} onChange={(e) => go({ state: e.target.value })}><option value="">Any state</option><option value="edo">Edo (Benin City)</option><option value="lagos">Lagos</option></select></label>
-          <label className="m">Area or landmark<select className="i" value={values.area} onChange={(e) => go({ area: e.target.value })}><option value="">Any area</option>{AREAS.map(([g, opts]) => <optgroup key={g} label={g}>{opts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>)}</select></label>
+          <label className="m">Area or landmark<select className="i" value={values.area} onChange={(e) => go({ area: e.target.value })}><option value="">Any area</option>{areaGroups.map(([g, opts]) => <optgroup key={g} label={g}>{opts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>)}</select></label>
           <label className="m">Minimum rating<select className="i" value={values.rating} onChange={(e) => go({ rating: e.target.value })}><option value="">Any</option><option value="4">4+</option><option value="4.5">4.5+</option></select></label>
           <label className="m"><input type="checkbox" checked readOnly aria-describedby="ver-note" /> Verified only</label><span id="ver-note" className="sr-only">Every vendor shown is verified.</span>
           <label className="m"><input type="checkbox" checked={values.avail} onChange={(e) => go({ avail: e.target.checked })} /> Available this week</label>

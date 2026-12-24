@@ -5,6 +5,7 @@ import { SearchControls } from "@/components/proto/SearchControls";
 import { createClient } from "@/lib/supabase/server";
 import { naira } from "@/lib/format";
 import { loadCats } from "@/lib/home";
+import { loadAreaGroups } from "@/lib/availableAreas";
 
 export const metadata = { title: "Find services · ServiTrust" };
 
@@ -13,7 +14,7 @@ const PER = 10;
 const clean = (v: string | string[] | undefined, max = 60) =>
   (Array.isArray(v) ? v[0] : v ?? "").replace(/[%,()*\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
-type Row = { id: string; business_name: string; bio: string | null; city: string | null; area?: string | null; starting_price: number | null; category_id: number | null; photo_path?: string | null };
+type Row = { id: string; business_name: string; bio: string | null; city: string | null; areas?: string[] | null; starting_price: number | null; category_id: number | null; photo_path?: string | null };
 
 export default async function FindServices(props: PageProps<"/vendors">) {
   const sp = await props.searchParams;
@@ -41,12 +42,12 @@ export default async function FindServices(props: PageProps<"/vendors">) {
     let query = supabase.from("vendors").select(cols).eq("status", "approved").eq("suspended", false);
     if (q) query = query.or(`business_name.ilike.%${q}%${serviceVendorIds.length ? `,id.in.(${serviceVendorIds.join(",")})` : ""}`);
     if (state) query = query.eq("state", state);
-    if (area) query = query.eq("area", area);
+    if (area) query = query.contains("areas", [area]);
     if (category) query = query.eq("category_id", Number(category));
     if (maxPrice) query = query.lte("starting_price", maxPrice);
     return query.order("business_name").limit(300);
   };
-  const res = await build("id, business_name, bio, city, area, starting_price, category_id, photo_path");
+  const res = await build("id, business_name, bio, city, areas, starting_price, category_id, photo_path");
   // Still works if the display-picture column has not been added to the database yet.
   
   let vendors = (res.data ?? []) as unknown as Row[];
@@ -84,7 +85,7 @@ export default async function FindServices(props: PageProps<"/vendors">) {
   return (
     <ProtoShell>
       <div className="w find-page">
-        <SearchControls values={{ q, category, state, area, rating, avail, sort }} cats={cats} count={total} title={title} active={active}>
+        <SearchControls values={{ q, category, state, area, rating, avail, sort }} areaGroups={await loadAreaGroups()} cats={cats} count={total} title={title} active={active}>
           <div className="g">
             {res.error ? (
               <div className="state err" role="alert"><span className="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.5"></path></svg></span><h3>We could not load your results</h3><p>Check your connection and try again. Nothing was lost.</p><Link className="b" href={href(cur)}>Try again</Link></div>
@@ -106,7 +107,7 @@ export default async function FindServices(props: PageProps<"/vendors">) {
                     <h3 style={{ margin: "8px 0 4px" }}><Link href={`/vendors/${v.id}`} style={{ textDecoration: "none" }}>{v.business_name}</Link></h3>
                     <p className="m" style={{ margin: 0 }}>
                       {r ? <><span style={{ display: "inline-flex", alignItems: "center", gap: 4, verticalAlign: "middle" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#B06A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"></path></svg><span>{r.avg.toFixed(1)}</span><span className="sr-only"> rating</span></span> · {r.n} review{r.n === 1 ? "" : "s"}</> : "New vendor"}
-                      {" · "}{[v.category_id ? catName.get(v.category_id) : null, v.area, v.city].filter(Boolean).join(" · ") || "Services"}{v.bio ? ` · ${v.bio.length > 70 ? v.bio.slice(0, 70).trimEnd() + "…" : v.bio}` : ""}
+                      {" · "}{[v.category_id ? catName.get(v.category_id) : null, (v.areas ?? []).slice(0, 2).join(", ") + ((v.areas ?? []).length > 2 ? ` +${(v.areas ?? []).length - 2}` : ""), v.city].filter(Boolean).join(" · ") || "Services"}{v.bio ? ` · ${v.bio.length > 70 ? v.bio.slice(0, 70).trimEnd() + "…" : v.bio}` : ""}
                     </p>
                   </div>
                   <div style={{ textAlign: "right" }}><b>From {naira(v.starting_price)}</b><br /><Link className="b p" href={`/vendors/${v.id}`} style={{ marginTop: 8 }}>View and book</Link></div>

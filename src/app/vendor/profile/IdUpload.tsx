@@ -7,9 +7,12 @@ import { createClient } from "@/lib/supabase/client";
 const TYPES = ["image/jpeg", "image/png", "application/pdf"];
 
 // The UI's "Upload a document" modal. Uploads to the private vendor-documents bucket, inside the vendor's own folder.
-export function IdUpload({ userId }: { userId: string }) {
+export type DocKind = "business_registration" | "id";
+export const DOC_LABEL: Record<DocKind, string> = { id: "Government ID", business_registration: "Trade licence" };
+
+// Each document has its own upload button on the profile page, so the type is fixed here.
+export function IdUpload({ userId, kind }: { userId: string; kind: DocKind }) {
   const router = useRouter();
-  const [kind, setKind] = useState<"business_registration" | "id">("business_registration");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,18 +32,15 @@ export function IdUpload({ userId }: { userId: string }) {
     const ins = await supabase.from("vendor_documents").insert({ vendor_id: userId, kind, path });
     setBusy(false);
     if (ins.error) return setError("We saved the file but could not record it. Please try again.");
-    router.push("/vendor/profile?done=" + encodeURIComponent("Your document was uploaded."));
+    router.push("/vendor/profile?done=" + encodeURIComponent(`Your ${DOC_LABEL[kind].toLowerCase()} was uploaded.`));
     router.refresh();
   }
 
   return (
-    <div className="modal-back"><div className="modal" role="dialog" aria-modal="true" aria-label="Upload document">
-      <h2>Upload a document</h2>
-      <p>Choose the document type and a clear photo or scan. JPG, PNG or PDF, up to 5 MB.</p>
-      <label className="m">Document type
-        <select className="i" value={kind} onChange={(e) => setKind(e.target.value as "id" | "business_registration")}><option value="business_registration">Trade licence</option><option value="id">Government ID</option></select>
-      </label>
-      <label className="m">File
+    <div className="modal-back"><div className="modal" role="dialog" aria-modal="true" aria-label={`Upload ${DOC_LABEL[kind]}`}>
+      <h2>Upload your {DOC_LABEL[kind]}</h2>
+      <p>Choose a clear photo or scan. JPG, PNG or PDF, up to 5 MB.</p>
+      <label className="m">{DOC_LABEL[kind]}
         <input className={`i${error ? " field-err-i" : ""}`} type="file" accept="image/png,image/jpeg,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         {error ? <span className="field-err" role="alert">{error}</span> : null}
       </label>

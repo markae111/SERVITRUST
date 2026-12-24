@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { naira } from "@/lib/format";
 import { whenUi, ago } from "@/lib/customer";
 import { vAccept, vCounter, vDecline, vSend } from "../jobs";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "Messages · ServiTrust" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -112,7 +113,7 @@ export default async function Messages(props: PageProps<"/vendor/messages">) {
                           <form action={vAccept}><input type="hidden" name="booking_id" value={cur.id} /><input type="hidden" name="back" value={`/vendor/messages?b=${cur.id}`} /><button className="b p" type="submit">Accept {naira(cur.offer)}</button></form>
                           <form action={vDecline}><input type="hidden" name="booking_id" value={cur.id} /><input type="hidden" name="back" value={`/vendor/messages?b=${cur.id}`} /><button className="o" type="submit">Decline</button></form>
                         </div>
-                        <form action={vCounter} className="g" style={{ gap: 8 }}>
+                        <form action={vCounter} className="g" style={{ gap: 8 }}><FormMemory id="vcounter" />
                           <input type="hidden" name="booking_id" value={cur.id} /><input type="hidden" name="back" value={`/vendor/messages?b=${cur.id}`} />
                           <label className="m">Or send one counter price (&#8358;)<input className="i" name="price" inputMode="numeric" /></label>
                           <label className="m">Reason (optional)<input className="i" name="note" maxLength={300} placeholder="Why this price" /></label>

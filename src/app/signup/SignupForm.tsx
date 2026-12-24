@@ -7,13 +7,16 @@ import { Field } from "@/components/Field";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
 import { guard } from "@/lib/guard";
+import { KeepForm } from "@/components/KeepForm";
+import { AreaPicker } from "@/components/AreaPicker";
+import type { AreaGroup } from "@/lib/areas";
 
 const guardedSignUp = guard<FormState>(signUp);
 
 export type Category = { id: number; name: string };
 
-export function SignupForm({ categories, loadError }: { categories: Category[]; loadError: string | null }) {
-  const [state, action] = useActionState<FormState, FormData>(guardedSignUp, {});
+export function SignupForm({ categories, areaGroups, loadError }: { categories: Category[]; areaGroups: AreaGroup[]; loadError: string | null }) {
+  const [state, action, actionPending] = useActionState<FormState, FormData>(guardedSignUp, {});
   const [role, setRole] = useState<"customer" | "vendor">("customer");
   const err = state.fieldErrors ?? {};
   if (state.notice) {
@@ -25,7 +28,7 @@ export function SignupForm({ categories, loadError }: { categories: Category[]; 
     );
   }
   return (
-    <form action={action} className="st-stack" noValidate>
+    <KeepForm action={action} pending={actionPending} className="st-stack" noValidate>
       <FormError error={state.error} network={state.network} title="Could not create the account" />
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="st-field" style={{ marginBottom: 6 }}>I want to</legend>
@@ -41,8 +44,8 @@ export function SignupForm({ categories, loadError }: { categories: Category[]; 
         <Field label="Password" name="password" type="password" autoComplete="new-password" help="At least 8 characters." error={err.password} />
       </div>
 
-      {role === "vendor" ? (
-        <div className="st-stack" style={{ borderTop: "1px solid var(--line)", paddingTop: 16 }}>
+      {/* Hidden, not removed, when "Find a service" is chosen, so nothing typed is lost by switching back. */}
+      <div className="st-stack" aria-hidden={role !== "vendor"} style={{ display: role === "vendor" ? undefined : "none", borderTop: "1px solid var(--line)", paddingTop: 16 }}>
           <b>Vendor details</b>
           {loadError || categories.length === 0 ? (
             <div className="st-banner err" role="alert">
@@ -60,11 +63,10 @@ export function SignupForm({ categories, loadError }: { categories: Category[]; 
               </select>
               {err.category_id ? <span className="st-err" role="alert">{err.category_id}</span> : null}
             </label>
-            <Field label="Service area" name="city" placeholder="e.g. Oredo, Benin City" defaultValue={state.fields?.city} error={err.city} />
+            <AreaPicker label="Service areas" groups={areaGroups} variant="st" defaultValue={state.fields?.areas ? state.fields.areas.split("|") : []} error={err.areas} />
           </div>
           <p className="st-muted">After signing up you add your ID and a short description. An admin reviews vendors before they appear in search, usually in 1 to 2 working days.</p>
-        </div>
-      ) : null}
+      </div>
 
       <div className="st-stack" style={{ gap: 6 }}>
         <label className="st-row st-muted" style={{ gap: 8, alignItems: "flex-start" }}>
@@ -73,6 +75,6 @@ export function SignupForm({ categories, loadError }: { categories: Category[]; 
         {err.agree ? <span className="st-err" role="alert">{err.agree}</span> : null}
       </div>
       <SubmitButton pendingLabel="Creating account…">Create account</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

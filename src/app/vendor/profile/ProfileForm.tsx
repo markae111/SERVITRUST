@@ -6,7 +6,9 @@ import { saveProfileUi } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
 import { guard } from "@/lib/guard";
-import { AREAS } from "@/lib/areas";
+import { AreaPicker } from "@/components/AreaPicker";
+import type { AreaGroup } from "@/lib/areas";
+import { KeepForm } from "@/components/KeepForm";
 
 const guardedSave = guard<VendorFormState>(saveProfileUi);
 
@@ -27,16 +29,16 @@ export type VendorValues = {
   bio: string;
   starting_price: number | null;
   state: string;
-  area: string;
+  areas: string[];
   call_out_fee: number | null;
   extra_hour_rate: number | null;
   phone: string;
 };
 
-export function ProfileForm({ categories, values }: { categories: Category[]; values: VendorValues }) {
-  const [state, action] = useActionState<VendorFormState, FormData>(guardedSave, {});
+export function ProfileForm({ categories, values, areaGroups }: { categories: Category[]; values: VendorValues; areaGroups: AreaGroup[] }) {
+  const [state, action, actionPending] = useActionState<VendorFormState, FormData>(guardedSave, {});
   return (
-    <form action={action} className="g" noValidate style={{ gap: 16 }}>
+    <KeepForm action={action} pending={actionPending} className="g" noValidate style={{ gap: 16 }}>
       {state.saved ? <div className="banner ok" role="status"><div><b>Saved</b>Your profile is up to date.</div></div> : null}
       <FormError error={state.error} network={state.network} title="Not saved" />
       <div className="g" style={{ gridTemplateColumns: "1fr 1fr" }}>
@@ -61,15 +63,7 @@ export function ProfileForm({ categories, values }: { categories: Category[]; va
           </select>
           {state.fieldErrors?.state ? <span className="field-err" role="alert">{state.fieldErrors.state}</span> : null}
         </label>
-        <label className="m" htmlFor="f-area">
-          Area or landmark you serve
-          <select id="f-area" name="area" className="i" defaultValue={state.fields?.area ?? values.area}>
-            <option value="">Not set</option>
-            {AREAS.map(([g, opts]) => <optgroup key={g} label={g}>{opts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>)}
-          </select>
-          <span className="m" style={{ fontSize: 13 }}>Customers can filter by this and see it on your profile.</span>
-          {state.fieldErrors?.area ? <span className="field-err" role="alert">{state.fieldErrors.area}</span> : null}
-        </label>
+        <AreaPicker label="Areas you serve" groups={areaGroups} defaultValue={values.areas} error={state.fieldErrors?.areas} />
         <Field label="Call-out fee (₦, optional)" name="call_out_fee" defaultValue={state.fields?.call_out_fee ?? values.call_out_fee?.toString() ?? ""} placeholder="2000" error={state.fieldErrors?.call_out_fee} />
         <Field label="Extra time rate (₦ per hour, optional)" name="extra_hour_rate" defaultValue={state.fields?.extra_hour_rate ?? values.extra_hour_rate?.toString() ?? ""} placeholder="5000" error={state.fieldErrors?.extra_hour_rate} />
       </div>
@@ -79,6 +73,6 @@ export function ProfileForm({ categories, values }: { categories: Category[]; va
         {state.fieldErrors?.bio ? <span className="field-err" role="alert">{state.fieldErrors.bio}</span> : null}
       </label>
       <div><SubmitButton pendingLabel="Saving…" className="b p">Save profile</SubmitButton></div>
-    </form>
+    </KeepForm>
   );
 }

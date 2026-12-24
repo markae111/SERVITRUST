@@ -10,6 +10,7 @@ import { custShort, vendAmount, vendStatus } from "@/lib/vendor";
 import { nowMs, timeUi, whenUi } from "@/lib/customer";
 import { naira } from "@/lib/format";
 import { vArrived, vCancel, vComplete, vDecline } from "../../jobs";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "Booking · ServiTrust" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -108,7 +109,7 @@ export default async function VendorBooking(props: PageProps<"/vendor/bookings/[
             <div className="c g">
               <h2 className="h2" style={{ margin: 0 }}>Arrival</h2>
               {canArrive ? (
-                <form action={vArrived} className="g"><input type="hidden" name="booking_id" value={b.id} /><input type="hidden" name="back" value={back} />
+                <form action={vArrived} className="g"><FormMemory id="varrived" /><input type="hidden" name="booking_id" value={b.id} /><input type="hidden" name="back" value={back} />
                   <p className="m" style={{ margin: 0 }}>Tap when you reach the customer. It records the time and counts as on time if you arrive no later than 15 minutes after the booked time. You can tap it from 2 hours before the booked time.</p>
                   <div><button className="o" type="submit">I have arrived</button></div></form>
               ) : (
@@ -138,7 +139,7 @@ export default async function VendorBooking(props: PageProps<"/vendor/bookings/[
         <div className="modal-back"><div className="modal" role="dialog" aria-modal="true" aria-label="Cancel this job">
           <h2>Cancel this job?</h2>
           <p>The customer is refunded in full. Cancelling after payment counts against your Trust Score (jobs not cancelled by the vendor), so only cancel if you really cannot do the job.</p>
-          <form action={vCancel} className="g"><input type="hidden" name="booking_id" value={b.id} /><input type="hidden" name="back" value={back} />
+          <form action={vCancel} className="g"><FormMemory id="vcancel" /><input type="hidden" name="booking_id" value={b.id} /><input type="hidden" name="back" value={back} />
             <label className="m">Reason for the customer (at least 5 characters)<textarea className="i" name="reason" rows={3} minLength={5} required /></label>
             <div className="r"><Link className="o" href={back} style={bt}>Keep the job</Link><button className="b btn-danger" type="submit">Cancel and refund</button></div></form>
         </div></div>
@@ -147,7 +148,7 @@ export default async function VendorBooking(props: PageProps<"/vendor/bookings/[
         <div className="modal-back"><div className="modal" role="dialog" aria-modal="true" aria-label="Decline booking">
           <h2>Decline this booking?</h2>
           <p>Tell the customer why, so they can find another time or vendor.</p>
-          <form action={vDecline} className="g"><input type="hidden" name="booking_id" value={String(b.id)} /><input type="hidden" name="back" value="/vendor/bookings" />
+          <form action={vDecline} className="g"><FormMemory id="vdecline" /><input type="hidden" name="booking_id" value={String(b.id)} /><input type="hidden" name="back" value="/vendor/bookings" />
             <label className="m">Reason<select className="i" name="reason"><option>I am not available at that time</option><option>The job is outside my service area</option><option>I do not offer this service</option><option>Other</option></select></label>
             <div className="r"><Link className="o" href={back} style={bt}>Keep request</Link><button className="b btn-danger" type="submit">Decline request</button></div></form>
         </div></div>

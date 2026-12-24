@@ -8,6 +8,7 @@ import { BANKS, bankName } from "@/lib/banks";
 import { naira } from "@/lib/format";
 import { ago, nowMs } from "@/lib/customer";
 import { changeAccount, requestPayout } from "./actions";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "Earnings · ServiTrust" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -84,7 +85,7 @@ export default async function Earnings(props: PageProps<"/vendor/earnings">) {
         <div className="modal-back"><div className="modal" role="dialog" aria-modal="true" aria-label="Request payout">
           <h2>Request payout</h2>
           {acct.data ? <p>Money goes to {bankName(acct.data.bank_code as string)}, account ending {last4}.</p> : <p>Add a payout account first.</p>}
-          <form action={requestPayout} className="g">
+          <form action={requestPayout} className="g"><FormMemory id="payout" />
             <label className="m">Amount (&#8358;)<input className="i" name="amount" inputMode="numeric" defaultValue={available >= minPayout ? String(available) : ""} /></label>
             <div className="r"><Link className="o" href="/vendor/earnings" style={bt}>Cancel</Link><button className="b" type="submit" disabled={!acct.data}>Request payout</button></div>
           </form>
@@ -93,7 +94,7 @@ export default async function Earnings(props: PageProps<"/vendor/earnings">) {
       {one(sp.acct) === "1" ? (
         <div className="modal-back"><div className="modal" role="dialog" aria-modal="true" aria-label="Payout account">
           <h2>Payout account</h2>
-          <form action={changeAccount} className="g">
+          <form action={changeAccount} className="g"><FormMemory id="account" />
             <label className="m">Bank<select className="i" name="bank_code" defaultValue={(acct.data?.bank_code as string) ?? ""} required><option value="" disabled>Choose your bank</option>{BANKS.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}</select></label>
             <label className="m">Account number<input className="i" name="account_number" inputMode="numeric" maxLength={10} placeholder="10 digits" /></label>
             {paymentMode() === "simulated" ? <label className="m">Name on the account<input className="i" name="account_name" defaultValue={(acct.data?.account_name as string) ?? ""} /></label> : null}

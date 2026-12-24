@@ -3,6 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { loadAreaGroups } from "@/lib/availableAreas";
+import { placeFor } from "@/lib/areas";
 
 export type FormState = {
   error?: string;
@@ -91,9 +93,11 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const password = String(formData.get("password") ?? "");
   const businessName = String(formData.get("business_name") ?? "").trim();
   const categoryId = Number(formData.get("category_id"));
-  const city = String(formData.get("city") ?? "").trim();
+  const areas = [...new Set(formData.getAll("areas").map((a) => String(a)))];
   const agreed = formData.get("agree") === "on";
-  const fields = { role, full_name: fullName, phone: phoneRaw, email, business_name: businessName, category_id: String(formData.get("category_id") ?? ""), city };
+  const fields = { role, full_name: fullName, phone: phoneRaw, email, business_name: businessName, category_id: String(formData.get("category_id") ?? ""), areas: areas.join("|") };
+  const groups = role === "vendor" ? await loadAreaGroups() : [];
+  const allowed = new Set(groups.flatMap(([, o]) => o.map(([k]) => k)));
 
   const fieldErrors: Record<string, string> = {};
   if (fullName.length < 2 || fullName.length > 120) fieldErrors.full_name = "Enter your full name.";
@@ -104,7 +108,8 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   if (role === "vendor") {
     if (businessName.length < 2 || businessName.length > 120) fieldErrors.business_name = "Enter your business name.";
     if (!Number.isInteger(categoryId) || categoryId <= 0) fieldErrors.category_id = "Choose a category.";
-    if (city.length < 2) fieldErrors.city = "Enter the area or city you work in.";
+    if (areas.length === 0) fieldErrors.areas = "Choose at least one area you serve.";
+    else if (areas.some((a) => !allowed.has(a))) fieldErrors.areas = "Choose areas from the list.";
   }
   if (!agreed) fieldErrors.agree = "Tick the box to agree to the Terms and Privacy Policy.";
   if (Object.keys(fieldErrors).length) return { fieldErrors, fields };
@@ -121,7 +126,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
       // The database trigger reads full_name and role from here. Only customer or vendor can be chosen.
       // Vendor business details ride along and are saved to the vendors table on the first sign-in.
       data: role === "vendor"
-        ? { full_name: fullName, role, phone, business_name: businessName, category_id: categoryId, city }
+        ? { full_name: fullName, role, phone, business_name: businessName, category_id: categoryId, areas, city: placeFor(areas).city, state: placeFor(areas).state }
         : { full_name: fullName, role, phone },
     },
   }));

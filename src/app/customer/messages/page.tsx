@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { naira } from "@/lib/format";
 import { whenUi, ago } from "@/lib/customer";
 import { chatAnswer, chatSend, chatWithdraw } from "../actions";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "Messages · ServiTrust" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -103,7 +104,7 @@ export default async function Messages(props: PageProps<"/customer/messages">) {
                     <div className="r" style={{ justifyContent: "space-between", alignItems: "baseline" }}><span className="m">Your offer</span><b style={{ fontSize: 22 }}>{naira(cur.offer)}</b></div>
                     <div className="m" style={{ margin: 0, fontSize: 13 }}>{fee(cur.offer)}</div>
                     {cur.status === "requested" ? (
-                      <form action={chatWithdraw} className="g" style={{ gap: 8, borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                      <form action={chatWithdraw} className="g" style={{ gap: 8, borderTop: "1px solid var(--line)", paddingTop: 10 }}><FormMemory id="chatwithdraw" />
                         <input type="hidden" name="booking_id" value={cur.id} />
                         <div className="r"><button className="o" type="submit">Withdraw request</button></div>
                         <span className="m" style={{ fontSize: 13 }}>You can withdraw until the vendor replies. You will not be charged.</span>
@@ -123,7 +124,7 @@ export default async function Messages(props: PageProps<"/customer/messages">) {
                           <div className="m" style={{ margin: 0, fontSize: 13 }}>{fee(m.amount ?? 0)}. This is the vendor&rsquo;s last price.</div>
                           {m.body ? <div className="m" style={{ margin: 0, fontSize: 14 }}>{m.body}</div> : null}
                           {live ? (
-                            <form action={chatAnswer} className="g" style={{ gap: 8, borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                            <form action={chatAnswer} className="g" style={{ gap: 8, borderTop: "1px solid var(--line)", paddingTop: 10 }}><FormMemory id="chatanswer" />
                               <input type="hidden" name="booking_id" value={cur.id} />
                               <div className="r"><button className="b p" type="submit" name="decision" value="accept">Accept {naira(m.amount ?? 0)}</button><button className="o" type="submit" name="decision" value="decline">Decline</button></div>
                             </form>

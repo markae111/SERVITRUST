@@ -5,6 +5,7 @@ import { nowMs } from "@/lib/customer";
 import { DAYS, DAY_ORDER, hhmm } from "@/lib/format";
 import { hoursText } from "@/lib/vendor";
 import { blockDate, saveAvailUi, unblockDate } from "./ui";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "Availability · ServiTrust" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -47,7 +48,7 @@ export default async function Availability(props: PageProps<"/vendor/availabilit
         </tbody></table>
       </div>
       <div className="g" style={{ gridTemplateColumns: "1fr 1fr", alignItems: "start" }}>
-        <form action={blockDate} className="c g"><h2 className="h2" style={{ margin: 0 }}>Blocked dates</h2>
+        <form action={blockDate} className="c g"><FormMemory id="block" /><h2 className="h2" style={{ margin: 0 }}>Blocked dates</h2>
           <label className="m">Date<input className="i" type="date" name="day" min={today} /></label>
           <label className="m">Reason (optional)<input className="i" name="reason" maxLength={80} placeholder="Example: Public holiday" /></label>
           <button className="o" type="submit">Block date</button></form>

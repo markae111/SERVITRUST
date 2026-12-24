@@ -6,15 +6,16 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
 import { guard } from "@/lib/guard";
 import { DAYS, DAY_ORDER } from "@/lib/format";
+import { KeepForm } from "@/components/KeepForm";
 
 const guardedSave = guard<HoursState>(saveAvailability);
 export type Hours = Record<number, { opens: string; closes: string }>;
 
 export function AvailabilityForm({ initial }: { initial: Hours }) {
-  const [state, action] = useActionState<HoursState, FormData>(guardedSave, {});
+  const [state, action, actionPending] = useActionState<HoursState, FormData>(guardedSave, {});
   const [open, setOpen] = useState<Record<number, boolean>>(() => Object.fromEntries(DAY_ORDER.map((d) => [d, !!initial[d]])));
   return (
-    <form action={action} className="st-stack" noValidate>
+    <KeepForm action={action} pending={actionPending} className="st-stack" noValidate>
       {state.saved ? <div className="st-banner ok" role="status"><b>Saved</b>Your weekly hours are up to date.</div> : null}
       <FormError error={state.error} network={state.network} title="Not saved" />
       {DAY_ORDER.map((d) => (
@@ -37,6 +38,6 @@ export function AvailabilityForm({ initial }: { initial: Hours }) {
         </div>
       ))}
       <SubmitButton pendingLabel="Saving…" className="st-btn st-primary">Save hours</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

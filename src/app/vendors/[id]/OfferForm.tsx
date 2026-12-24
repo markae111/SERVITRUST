@@ -6,13 +6,14 @@ import { Field } from "@/components/Field";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
 import { guard } from "@/lib/guard";
+import { KeepForm } from "@/components/KeepForm";
 
 const gSend = guard<BookingState>(sendOffer);
 
 export type OfferService = { name: string; price: number };
 
 export function OfferForm({ vendorId, services, min, feePercent, minPercent }: { vendorId: string; services: OfferService[]; min: number; feePercent: number; minPercent: number }) {
-  const [state, action] = useActionState<BookingState, FormData>(gSend, {});
+  const [state, action, actionPending] = useActionState<BookingState, FormData>(gSend, {});
   const f = state.fields;
   const [chosen, setChosen] = useState<string>("");
   const picked = services.find((s) => s.name === (chosen || f?.service));
@@ -21,7 +22,7 @@ export function OfferForm({ vendorId, services, min, feePercent, minPercent }: {
   // Earliest choosable date: today in Nigeria.
   const [today] = useState(() => new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10));
   return (
-    <form action={action} className="st-stack" noValidate>
+    <KeepForm action={action} pending={actionPending} className="st-stack" noValidate>
       <input type="hidden" name="vendor_id" value={vendorId} />
       <FormError error={state.error} network={state.network} title="Offer not sent" />
       <label className="st-field" htmlFor="o-service">Service
@@ -48,6 +49,6 @@ export function OfferForm({ vendorId, services, min, feePercent, minPercent }: {
       <Field label="Your offer (₦)" name="offer" defaultValue={f?.offer ?? ""} placeholder="8000" error={fe?.offer}
         help={`${picked && low ? `You can offer from ₦${low.toLocaleString("en-NG")} to ₦${picked.price.toLocaleString("en-NG")} for this service.` : `Choose a service to see the range you can offer.`} You pay your offer plus a ${feePercent}% ServiTrust fee, held safely until the job is done.`} />
       <SubmitButton pendingLabel="Sending…" className="st-btn st-primary">Send offer</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

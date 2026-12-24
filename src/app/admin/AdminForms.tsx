@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
 import { guard } from "@/lib/guard";
 import { decideClaim, markSentTest, resolveDispute, setUserSuspension, setVendorSuspension, type AdminState } from "./moreActions";
+import { KeepForm } from "@/components/KeepForm";
 
 const gUser = guard<AdminState>(setUserSuspension);
 const gVendor = guard<AdminState>(setVendorSuspension);
@@ -15,12 +16,12 @@ const gClaim = guard<AdminState>(decideClaim);
 const Done = ({ text }: { text?: string }) => (text ? <div className="st-banner ok" role="status"><b>Done</b>{text}</div> : null);
 
 export function SuspendForm({ kind, id, suspended }: { kind: "user" | "vendor"; id: string; suspended: boolean }) {
-  const [s, run] = useActionState<AdminState, FormData>(kind === "user" ? gUser : gVendor, {});
+  const [s, run, runPending] = useActionState<AdminState, FormData>(kind === "user" ? gUser : gVendor, {});
   const field = kind === "user" ? "user_id" : "vendor_id";
   return (
     <details>
       <summary style={{ cursor: "pointer", fontWeight: 700 }}>{suspended ? "Reinstate" : "Suspend"}</summary>
-      <form action={run} className="st-stack" style={{ marginTop: 10 }}>
+      <KeepForm action={run} pending={runPending} className="st-stack" style={{ marginTop: 10 }}>
         <input type="hidden" name={field} value={id} />
         <input type="hidden" name="suspend" value={suspended ? "no" : "yes"} />
         <Done text={s.done} />
@@ -32,16 +33,16 @@ export function SuspendForm({ kind, id, suspended }: { kind: "user" | "vendor"; 
           </label>
         ) : null}
         <SubmitButton pendingLabel="Saving…" className={suspended ? "st-btn st-primary" : "st-btn st-danger"}>{suspended ? "Reinstate account" : "Suspend account"}</SubmitButton>
-      </form>
+      </KeepForm>
     </details>
   );
 }
 
 export function ResolveForm({ disputeId }: { disputeId: string }) {
-  const [s, run] = useActionState<AdminState, FormData>(gResolve, {});
+  const [s, run, runPending] = useActionState<AdminState, FormData>(gResolve, {});
   if (s.done) return <div className="st-banner ok" role="status"><b>Done</b>{s.done}</div>;
   return (
-    <form action={run} className="st-stack">
+    <KeepForm action={run} pending={runPending} className="st-stack">
       <input type="hidden" name="dispute_id" value={disputeId} />
       <FormError error={s.error} network={s.network} title="Not saved" />
       <fieldset className="st-stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
@@ -55,28 +56,28 @@ export function ResolveForm({ disputeId }: { disputeId: string }) {
         {s.fieldErrors?.note ? <span className="st-err" role="alert">{s.fieldErrors.note}</span> : null}
       </label>
       <SubmitButton pendingLabel="Saving…" className="st-btn st-primary">Save decision</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 
 export function MarkSent({ bookingId, kind }: { bookingId: number; kind: "payout" | "refund" }) {
-  const [s, run] = useActionState<AdminState, FormData>(gSent, {});
+  const [s, run, runPending] = useActionState<AdminState, FormData>(gSent, {});
   if (s.done) return <span className="st-tag ok" role="status">{s.done}</span>;
   return (
-    <form action={run} className="st-stack" style={{ gap: 6 }}>
+    <KeepForm action={run} pending={runPending} className="st-stack" style={{ gap: 6 }}>
       <input type="hidden" name="booking_id" value={bookingId} />
       <input type="hidden" name="kind" value={kind} />
       <FormError error={s.error} network={s.network} title="Not saved" />
       <SubmitButton pendingLabel="Saving…" className="st-btn st-outline">{kind === "refund" ? "Mark refunded (practice)" : "Mark paid out (practice)"}</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 
 export function ClaimDecision({ claimId }: { claimId: string }) {
-  const [s, run] = useActionState<AdminState, FormData>(gClaim, {});
+  const [s, run, runPending] = useActionState<AdminState, FormData>(gClaim, {});
   if (s.done) return <div className="st-banner ok" role="status"><b>Done</b>{s.done}</div>;
   return (
-    <form action={run} className="st-stack">
+    <KeepForm action={run} pending={runPending} className="st-stack">
       <input type="hidden" name="claim_id" value={claimId} />
       <FormError error={s.error} network={s.network} title="Not saved" />
       <fieldset className="st-stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
@@ -90,6 +91,6 @@ export function ClaimDecision({ claimId }: { claimId: string }) {
         {s.fieldErrors?.note ? <span className="st-err" role="alert">{s.fieldErrors.note}</span> : null}
       </label>
       <SubmitButton pendingLabel="Saving…" className="st-btn st-primary">Save decision</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

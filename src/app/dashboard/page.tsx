@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession, homeFor } from "@/lib/session";
+import { AREA_KEYS } from "@/lib/areas";
 
 // Sends each person to the right area for their role.
 export default async function DashboardRouter() {
@@ -26,6 +27,8 @@ export default async function DashboardRouter() {
     const name = typeof meta.business_name === "string" ? meta.business_name : "";
     const categoryId = Number(meta.category_id);
     const city = typeof meta.city === "string" ? meta.city : "";
+    const state = meta.state === "edo" || meta.state === "lagos" ? meta.state : null;
+    const areas = Array.isArray(meta.areas) ? (meta.areas as unknown[]).filter((a): a is string => typeof a === "string" && AREA_KEYS.includes(a)).slice(0, 20) : [];
     if (name.length >= 2) {
       const { data: vendor } = await supabase.from("vendors").select("id").eq("id", session.id).maybeSingle();
       if (!vendor) {
@@ -34,6 +37,8 @@ export default async function DashboardRouter() {
           business_name: name,
           category_id: Number.isInteger(categoryId) && categoryId > 0 ? categoryId : null,
           city: city || null,
+          state,
+          areas,
         });
       }
     }

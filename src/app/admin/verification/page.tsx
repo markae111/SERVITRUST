@@ -23,6 +23,8 @@ export default async function AdminVerification(props: PageProps<"/admin/verific
   const cat = new Map((cats.data ?? []).map((c) => [c.id as number, c.name as string]));
   const now = nowMs();
   const cur = queue.find((v) => v.id === one(sp.v)) ?? queue[0];
+  const { data: curAreas } = cur ? await supabase.from("vendors").select("areas").eq("id", cur.id).maybeSingle() : { data: null };
+  const curAreaText = ((curAreas?.areas as string[] | null) ?? []).join(", ");
 
   let docs: { kind: string; url: string; isImage: boolean }[] = [];
   if (cur) {
@@ -56,7 +58,7 @@ export default async function AdminVerification(props: PageProps<"/admin/verific
             emptyTitle="Nothing in the queue" emptyText="All applications have been reviewed. New vendor sign-ups will appear here."
             cols={[{ key: "name", label: "Business", sort: true }, { key: "category", label: "Category", sort: true }, { key: "submitted", label: "Submitted", sort: true }]} rows={rows} />
         </div>
-        {cur ? <VerifyPanel key={cur.id} vendor={{ id: cur.id, name: cur.business_name, category: cat.get(cur.category_id ?? -1) ?? "Not set", area: (cur.area && AREA.get(cur.area)) || cur.city || "Not set" }} docs={docs} onAct={adminAct} />
+        {cur ? <VerifyPanel key={cur.id} vendor={{ id: cur.id, name: cur.business_name, category: cat.get(cur.category_id ?? -1) ?? "Not set", area: curAreaText || (cur.area && AREA.get(cur.area)) || cur.city || "Not set" }} docs={docs} onAct={adminAct} />
           : <div className="c"><div className="state"><span className="ico"></span><h3>Queue is clear</h3><p>Every application has been reviewed.</p></div></div>}
       </div>
     </AdminShell>

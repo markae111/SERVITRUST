@@ -7,14 +7,15 @@ import { Field } from "@/components/Field";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
 import { guard } from "@/lib/guard";
+import { KeepForm } from "@/components/KeepForm";
 
 const guardedSignIn = guard<FormState>(signIn);
 
 export function LoginForm({ reset, expired }: { reset: boolean; expired: boolean }) {
-  const [state, action] = useActionState<FormState, FormData>(guardedSignIn, {});
+  const [state, action, actionPending] = useActionState<FormState, FormData>(guardedSignIn, {});
   const [show, setShow] = useState(false);
   return (
-    <form action={action} className="st-stack" noValidate>
+    <KeepForm action={action} pending={actionPending} className="st-stack" noValidate>
       {reset ? <div className="st-banner ok" role="status"><b>Password changed</b>Log in with your new password.</div> : null}
       {expired ? <div className="st-banner warn" role="alert"><b>That link has expired</b>Request a new one from Forgot password.</div> : null}
       <FormError error={state.error} network={state.network} title="We could not log you in" />
@@ -29,6 +30,6 @@ export function LoginForm({ reset, expired }: { reset: boolean; expired: boolean
         <Link href="/forgot-password" style={{ color: "var(--primary)", fontWeight: 700, textDecoration: "underline" }}>Forgot password?</Link>
       </div>
       <SubmitButton pendingLabel="Logging in…">Log in</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

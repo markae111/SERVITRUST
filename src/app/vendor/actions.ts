@@ -23,9 +23,9 @@ export async function saveVendorProfile(_prev: VendorFormState, formData: FormDa
   const priceRaw = String(formData.get("starting_price") ?? "").replace(/[,\s₦]/g, "");
   const price = Number(priceRaw);
   const state = String(formData.get("state") ?? "").trim();
-  const area = String(formData.get("area") ?? "").trim();
+  const areas = [...new Set(formData.getAll("areas").map((a) => String(a)))];
   const optInt = (k: string) => { const r = String(formData.get(k) ?? "").replace(/[,\s₦]/g, ""); return r === "" ? null : Number(r); };
-  const callOutFee = optInt("call_out_fee"), callOutKm = optInt("call_out_radius_km"), extraHour = optInt("extra_hour_rate");
+  const callOutFee = optInt("call_out_fee"), extraHour = optInt("extra_hour_rate");
 
   const fieldErrors: Record<string, string> = {};
   if (businessName.length < 2 || businessName.length > 120) fieldErrors.business_name = "Enter your business name.";
@@ -36,17 +36,16 @@ export async function saveVendorProfile(_prev: VendorFormState, formData: FormDa
     fieldErrors.starting_price = "Enter a whole number in Naira, like 5000.";
   }
   if (state && !["edo", "lagos"].includes(state)) fieldErrors.state = "Choose Edo or Lagos.";
-  if (area && !AREA_KEYS.includes(area)) fieldErrors.area = "Choose an area from the list.";
+  if (areas.some((a) => !AREA_KEYS.includes(a))) fieldErrors.areas = "Choose areas from the list.";
   const bad = (n: number | null, lo: number, hi: number) => n !== null && (!Number.isInteger(n) || n < lo || n > hi);
   if (bad(callOutFee, 0, 1_000_000)) fieldErrors.call_out_fee = "Enter a whole number in Naira, or leave it empty.";
-  if (bad(callOutKm, 1, 500)) fieldErrors.call_out_radius_km = "Enter a distance from 1 to 500 km, or leave it empty.";
   if (bad(extraHour, 0, 1_000_000)) fieldErrors.extra_hour_rate = "Enter a whole number in Naira, or leave it empty.";
-  if (Object.keys(fieldErrors).length) return { fieldErrors };
+  if (Object.keys(fieldErrors).length) return { fieldErrors, fields: Object.fromEntries([...formData.entries()].filter(([k, v]) => typeof v === "string" && k !== "areas").map(([k, v]) => [k, String(v)])) };
 
   const supabase = await createClient();
   const { data: existing } = await supabase.from("vendors").select("id").eq("id", s.id).maybeSingle();
   const values = { business_name: businessName, category_id: categoryId, city, bio, starting_price: price };
-  const extra = { state: state || null, area: area || null, call_out_fee: callOutFee, call_out_radius_km: callOutKm, extra_hour_rate: extraHour };
+  const extra = { state: state || null, areas, call_out_fee: callOutFee, extra_hour_rate: extraHour };
   const { error } = existing
     ? await supabase.from("vendors").update({ ...values, ...extra }).eq("id", s.id)
     : await supabase.from("vendors").insert({ id: s.id, ...values, ...extra });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormStatus } from "react-dom";
+import { useKeptStatus } from "@/components/KeepForm";
 
 // A submit button that shows a spinner, says what it is doing, and cannot be pressed twice.
 export function SubmitButton({
@@ -12,7 +12,7 @@ export function SubmitButton({
   pendingLabel: string;
   className?: string;
 }) {
-  const { pending } = useFormStatus();
+  const { pending } = useKeptStatus();
   return (
     <button type="submit" className={className} disabled={pending} aria-busy={pending}>
       {pending ? (

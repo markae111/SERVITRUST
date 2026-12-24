@@ -26,6 +26,8 @@ export default async function AdminVendors(props: PageProps<"/admin/vendors">) {
     supabase.from("bookings").select("vendor_id").eq("status", "released").limit(5000),
   ]);
   const vendors = ((vr.data ?? []) as V[]);
+  const { data: ar } = vendors.length ? await supabase.from("vendors").select("id, areas").in("id", vendors.map((v) => v.id)) : { data: [] as { id: string; areas: string[] | null }[] };
+  const areasOf = new Map((ar ?? []).map((r) => [r.id as string, ((r.areas as string[] | null) ?? []).join(", ")]));
   const cat = new Map((cats.data ?? []).map((c) => [c.id as number, c.name as string]));
   const rating = new Map((rat.data ?? []).map((r) => [r.vendor_id as string, r]));
   const jobCount = new Map<string, number>();
@@ -36,7 +38,7 @@ export default async function AdminVendors(props: PageProps<"/admin/vendors">) {
     const st = statusOf(v);
     const r = rating.get(v.id);
     const avg = r ? Number(r.avg_rating) : 0;
-    const area = (v.area && AREA.get(v.area)) || v.city || "";
+    const area = areasOf.get(v.id) || (v.area && AREA.get(v.area)) || v.city || "";
     const actions = [
       ...(st === "Pending verification" ? [{ label: "Approve", act: "vendor_approve", primary: true }] : []),
       ...(st === "Verified" ? [{ label: "Suspend", act: "vendor_suspend", reason: true, title: "Suspend {name}?", text: "They are removed from search and cannot take new bookings until reinstated.", cta: "Suspend vendor" }] : []),

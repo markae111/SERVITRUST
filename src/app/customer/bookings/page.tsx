@@ -6,6 +6,7 @@ import { BOOKING_COLS, type Booking } from "@/lib/bookings";
 import { STEP_LABELS, totalLabel, uiStatus, whenUi , nowMs } from "@/lib/customer";
 import { naira } from "@/lib/format";
 import { answerFix, cancelBooking } from "../actions";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "My bookings · ServiTrust" };
 
@@ -103,7 +104,7 @@ export default async function CustomerBookings(props: PageProps<"/customer/booki
                   {claimRow.vendor_response ? <p className="m" style={{ margin: 0 }}><b>Vendor:</b> {claimRow.vendor_response}</p> : null}
                   {claimRow.resolution_note ? <p className="m" style={{ margin: 0 }}><b>ServiTrust:</b> {claimRow.resolution_note}</p> : null}
                   {claimRow.status === "fixed" ? (
-                    <form action={answerFix} className="g" style={{ gap: 8 }}>
+                    <form action={answerFix} className="g" style={{ gap: 8 }}><FormMemory id="answerfix" />
                       <input type="hidden" name="booking_id" value={cur.id} /><input type="hidden" name="claim_id" value={claimRow.id as string} />
                       <b>Is the problem fixed?</b>
                       <div className="r"><button className="b p" type="submit" name="decision" value="fixed">Yes, it is fixed</button><button className="o" type="submit" name="decision" value="not_fixed">No, it is still not fixed</button></div>
@@ -124,7 +125,7 @@ export default async function CustomerBookings(props: PageProps<"/customer/booki
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ct">
             <h2 id="ct">{st.key === "negreq" ? `Withdraw request #${cur.id}?` : `Cancel booking #${cur.id}?`}</h2>
             <p>{st.key === "awaiting" ? `You have not paid yet, so you will not be charged. ${vendor} is told you cancelled.` : "The vendor has not replied yet, so nothing is charged. They are told you withdrew the request."}{st.key === "negreq" ? "" : " Free cancellation is available up to 24 hours before the booking."}</p>
-            <form action={cancelBooking} className="g" style={{ gap: 12 }}>
+            <form action={cancelBooking} className="g" style={{ gap: 12 }}><FormMemory id="cancel" />
               <input type="hidden" name="booking_id" value={cur.id} />
               <label className="m">Reason (optional)<select className="i" name="reason" defaultValue="Change of plans"><option>Change of plans</option><option>Found another vendor</option><option>Booked by mistake</option><option>Other</option></select></label>
               <div className="r" style={{ justifyContent: "flex-end" }}>

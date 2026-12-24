@@ -3,6 +3,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { requireAdminCan } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { saveSettings } from "../manage";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "Settings · ServiTrust" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -22,7 +23,7 @@ export default async function AdminSettings(props: PageProps<"/admin/settings">)
       <h1 className="h2" style={{ margin: 0, fontSize: 28 }}>Platform settings</h1>
       {done ? <div className="banner ok" role="status"><div><b>Saved</b>{done}</div></div> : null}
       {err ? <div className="banner err" role="alert"><div><b>Not saved</b>{err}</div></div> : null}
-      <form action={saveSettings} className="g">
+      <form action={saveSettings} className="g"><FormMemory id="settings" />
         <div className="c g"><h2 className="h2">Fees and policies</h2>
           <div className="g">
             <label className="m">Platform fee (%)<input className="i" name="service_fee_percent" inputMode="numeric" defaultValue={val("service_fee_percent", "10")} /></label>

@@ -8,7 +8,7 @@ import { saveVendorProfile, type VendorFormState } from "@/app/vendor/actions";
 export async function saveProfileUi(prev: VendorFormState, fd: FormData): Promise<VendorFormState> {
   const s = await requireRole("vendor");
   const phone = String(fd.get("phone") ?? "").replace(/[\s-]/g, "");
-  if (phone && !/^(\+234|0)\d{10}$/.test(phone)) return { fieldErrors: { phone: "Enter a phone number with 11 digits." }, fields: Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)])) } as VendorFormState;
+  if (phone && !/^(\+234|0)\d{10}$/.test(phone)) return { fieldErrors: { phone: "Enter a phone number with 11 digits." }, fields: Object.fromEntries([...fd.entries()].filter(([k]) => k !== "areas").map(([k, v]) => [k, String(v)])) } as VendorFormState;
   const r = await saveVendorProfile(prev, fd);
   if (phone && !r.error && !r.fieldErrors) {
     const supabase = await createClient();

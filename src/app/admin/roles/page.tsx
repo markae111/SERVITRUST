@@ -5,6 +5,7 @@ import { requireAdminCan, ROLE_LABEL, type AdminRole } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { dmy } from "@/lib/adminFmt";
 import { inviteAdmin } from "../manage";
+import { FormMemory } from "@/components/FormMemory";
 
 export const metadata = { title: "Roles and permissions · ServiTrust" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -33,7 +34,7 @@ export default async function AdminRoles(props: PageProps<"/admin/roles">) {
       {done ? <div className="banner ok" role="status"><div><b>Done</b>{done}</div></div> : null}
       {err ? <div className="banner err" role="alert"><div><b>Not done</b>{err}</div></div> : null}
       {invite ? (
-        <form action={inviteAdmin} className="c g"><h2 className="h2">Invite an admin</h2>
+        <form action={inviteAdmin} className="c g"><FormMemory id="invite" /><h2 className="h2">Invite an admin</h2>
           <div className="g">
             <label className="m">Email address<input className="i" name="email" type="email" placeholder="name@servitrust.example" required /></label>
             <label className="m">Role<select className="i" name="role" defaultValue="Verifier"><option>Verifier</option><option>Support agent</option><option>Finance</option><option>Super admin</option></select></label>

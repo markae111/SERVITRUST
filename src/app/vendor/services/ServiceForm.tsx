@@ -6,6 +6,7 @@ import { Field } from "@/components/Field";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/FormError";
 import { guard } from "@/lib/guard";
+import { KeepForm } from "@/components/KeepForm";
 
 const guardedSave = guard<ServiceState>(saveService);
 const guardedDelete = guard<ServiceState>(deleteService);
@@ -14,7 +15,7 @@ export type ServiceValues = { id?: string; name: string; starting_price: number 
 
 // Adds a service, or edits one when it has an id.
 export function ServiceForm({ service, onDone }: { service?: ServiceValues; onDone?: () => void }) {
-  const [state, action] = useActionState<ServiceState, FormData>(async (prev, fd) => {
+  const [state, action, actionPending] = useActionState<ServiceState, FormData>(async (prev, fd) => {
     const next = await guardedSave(prev, fd);
     if (next.saved && onDone) onDone();
     return next;
@@ -23,7 +24,7 @@ export function ServiceForm({ service, onDone }: { service?: ServiceValues; onDo
   // React clears the form after a successful add; after an error the typed values come back from state.fields.
   const added = state.saved && !service;
   return (
-    <form action={action} className="st-stack" noValidate>
+    <KeepForm action={action} pending={actionPending} className="st-stack" noValidate>
       {added ? <div className="st-banner ok" role="status"><b>Added</b>Your service is now listed.</div> : null}
       <FormError error={state.error} network={state.network} title="Not saved" />
       {service?.id ? <input type="hidden" name="id" value={service.id} /> : null}
@@ -49,16 +50,16 @@ export function ServiceForm({ service, onDone }: { service?: ServiceValues; onDo
         <SubmitButton pendingLabel="Saving…" className="st-btn st-primary">{service?.id ? "Save changes" : "Add service"}</SubmitButton>
         {onDone ? <button type="button" className="st-btn st-outline" onClick={onDone}>Cancel</button> : null}
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
 function DeleteButton({ id }: { id: string }) {
   const [confirm, setConfirm] = useState(false);
-  const [state, action] = useActionState<ServiceState, FormData>(guardedDelete, {});
+  const [state, action, actionPending] = useActionState<ServiceState, FormData>(guardedDelete, {});
   if (!confirm) return <button type="button" className="st-btn st-outline" onClick={() => setConfirm(true)}>Remove</button>;
   return (
-    <form action={action} className="st-stack" style={{ gap: 8 }}>
+    <KeepForm action={action} pending={actionPending} className="st-stack" style={{ gap: 8 }}>
       <FormError error={state.error} network={state.network} title="Not removed" />
       <input type="hidden" name="id" value={id} />
       <p>Remove this service? Customers will no longer see it.</p>
@@ -66,7 +67,7 @@ function DeleteButton({ id }: { id: string }) {
         <SubmitButton pendingLabel="Removing…" className="st-btn st-danger">Yes, remove</SubmitButton>
         <button type="button" className="st-btn st-outline" onClick={() => setConfirm(false)}>Keep it</button>
       </div>
-    </form>
+    </KeepForm>
   );
 }
 

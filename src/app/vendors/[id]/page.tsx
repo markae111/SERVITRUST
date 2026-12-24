@@ -29,9 +29,9 @@ export default async function VendorProfile(props: PageProps<"/vendors/[id]">) {
 
   // Row security only lets anyone see vendors that are approved and not suspended.
   const base = "id, business_name, bio, city, starting_price, category_id, created_at";
-  let vres = await supabase.from("vendors").select(`${base}, photo_path, state, area, call_out_fee, extra_hour_rate`).eq("id", id).maybeSingle();
+  let vres = await supabase.from("vendors").select(`${base}, photo_path, state, areas, call_out_fee, extra_hour_rate`).eq("id", id).maybeSingle();
   if (vres.error) vres = (await supabase.from("vendors").select(base).eq("id", id).maybeSingle()) as typeof vres;
-  const v = vres.data as (NonNullable<typeof vres.data> & { photo_path?: string | null; area?: string | null; call_out_fee?: number | null; extra_hour_rate?: number | null }) | null;
+  const v = vres.data as (NonNullable<typeof vres.data> & { photo_path?: string | null; areas?: string[] | null; call_out_fee?: number | null; extra_hour_rate?: number | null }) | null;
   if (!v) notFound();
 
   const [cat, svc, hrs, rev, trustRes, settingsRes, galRes] = await Promise.all([
@@ -94,7 +94,7 @@ export default async function VendorProfile(props: PageProps<"/vendors/[id]">) {
                 <h1 className="h2" style={{ margin: "8px 0 4px", fontSize: 28 }}>{v.business_name}</h1>
                 <p className="m" style={{ margin: 0 }}>
                   {trust?.avg_rating != null ? <><span style={{ display: "inline-flex", alignItems: "center", gap: 4, verticalAlign: "middle" }}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#B06A00" stroke="#C98700" strokeWidth="1.6" strokeLinejoin="round"></polygon></svg><span>{trust.avg_rating.toFixed(1)}</span><span className="sr-only"> rating</span></span> · {trust.review_count} review{trust.review_count === 1 ? "" : "s"}</> : "No reviews yet"}
-                  {[v.area ? `Serves ${v.area}` : null, v.city].filter(Boolean).length ? ` · ${[v.area ? `Serves ${v.area}` : null, v.city].filter(Boolean).join(", ")}` : ""}{since ? ` · Member since ${since}` : ""}
+                  {[v.areas?.length ? `Serves ${v.areas.join(", ")}` : null, v.city].filter(Boolean).length ? ` · ${[v.areas?.length ? `Serves ${v.areas.join(", ")}` : null, v.city].filter(Boolean).join(", ")}` : ""}{since ? ` · Member since ${since}` : ""}
                 </p>
               </div>
             </div>

@@ -8,6 +8,7 @@ import { guard } from "@/lib/guard";
 import { createClient } from "@/lib/supabase/client";
 import type { BookingState } from "./actions";
 import { customerConfirm, leaveReview, recordProof, replyToReview, reportProblem, vendorArrived, vendorCancel, vendorComplete } from "./jobActions";
+import { KeepForm } from "@/components/KeepForm";
 
 const gArrived = guard<BookingState>(vendorArrived);
 const gComplete = guard<BookingState>(vendorComplete);
@@ -23,20 +24,20 @@ const Hidden = ({ id }: { id: number }) => <input type="hidden" name="booking_id
 function OneButton({ id, action, label, pending, className = "st-btn st-primary", help }: {
   id: number; action: (p: BookingState, f: FormData) => Promise<BookingState>; label: string; pending: string; className?: string; help?: string;
 }) {
-  const [s, run] = useActionState<BookingState, FormData>(action, {});
+  const [s, run, runPending] = useActionState<BookingState, FormData>(action, {});
   return (
-    <form action={run} className="st-stack" style={{ gap: 8 }}>
+    <KeepForm action={run} pending={runPending} className="st-stack" style={{ gap: 8 }}>
       <Hidden id={id} />
       <Done text={s.done} />
       <FormError error={s.error} network={s.network} title="Not done" />
       <SubmitButton pendingLabel={pending} className={className}>{label}</SubmitButton>
       {help ? <p className="st-help">{help}</p> : null}
-    </form>
+    </KeepForm>
   );
 }
 
 export function VendorJobActions({ id, status, arrived }: { id: number; status: string; arrived: boolean }) {
-  const [c, cancel] = useActionState<BookingState, FormData>(gCancel, {});
+  const [c, cancel, cancelPending] = useActionState<BookingState, FormData>(gCancel, {});
   if (status !== "paid" && status !== "complete") return null;
   return (
     <div className="st-card st-stack">
@@ -51,7 +52,7 @@ export function VendorJobActions({ id, status, arrived }: { id: number; status: 
             help="Available once the scheduled time has started. The customer then has 24 hours to confirm, or the payment is released to you automatically." />
           <details className="st-card">
             <summary style={{ cursor: "pointer", fontWeight: 700 }}>I cannot do this job (cancel and refund)</summary>
-            <form action={cancel} className="st-stack" style={{ marginTop: 12 }}>
+            <KeepForm action={cancel} pending={cancelPending} className="st-stack" style={{ marginTop: 12 }}>
               <Hidden id={id} />
               <Done text={c.done} />
               <FormError error={c.error} network={c.network} title="Not cancelled" />
@@ -61,7 +62,7 @@ export function VendorJobActions({ id, status, arrived }: { id: number; status: 
                 {c.fieldErrors?.reason ? <span className="st-err" role="alert">{c.fieldErrors.reason}</span> : null}
               </label>
               <SubmitButton pendingLabel="Cancelling…" className="st-btn st-danger">Cancel this job</SubmitButton>
-            </form>
+            </KeepForm>
           </details>
         </>
       ) : <p className="st-muted">Waiting for the customer to confirm. You will be told when the payment is released.</p>}
@@ -77,11 +78,11 @@ export function ConfirmJob({ id }: { id: number }) {
 const REASONS = ["The job was not done", "The work is poor quality", "The vendor did not arrive", "Something else"];
 
 export function ReportProblem({ id, role }: { id: number; role: "customer" | "vendor" }) {
-  const [s, run] = useActionState<BookingState, FormData>(gReport, {});
+  const [s, run, runPending] = useActionState<BookingState, FormData>(gReport, {});
   return (
     <details className="st-card">
       <summary style={{ cursor: "pointer", fontWeight: 700 }}>Report a problem</summary>
-      <form action={run} className="st-stack" style={{ marginTop: 12 }}>
+      <KeepForm action={run} pending={runPending} className="st-stack" style={{ marginTop: 12 }}>
         <Hidden id={id} />
         <input type="hidden" name="role" value={role} />
         <Done text={s.done} />
@@ -98,16 +99,16 @@ export function ReportProblem({ id, role }: { id: number; role: "customer" | "ve
           <textarea id="rp-details" name="details" className="st-input" defaultValue={s.fields?.details ?? ""} />
         </label>
         <SubmitButton pendingLabel="Sending…" className="st-btn st-danger">Send report</SubmitButton>
-      </form>
+      </KeepForm>
     </details>
   );
 }
 
 export function ReviewForm({ id }: { id: number }) {
-  const [s, run] = useActionState<BookingState, FormData>(gReview, {});
+  const [s, run, runPending] = useActionState<BookingState, FormData>(gReview, {});
   if (s.done) return <div className="st-banner ok" role="status"><b>Thank you</b>{s.done}</div>;
   return (
-    <form action={run} className="st-card st-stack">
+    <KeepForm action={run} pending={runPending} className="st-card st-stack">
       <h2 className="st-h3">How was the job?</h2>
       <Hidden id={id} />
       <FormError error={s.error} network={s.network} title="Review not sent" />
@@ -126,15 +127,15 @@ export function ReviewForm({ id }: { id: number }) {
         <textarea id="rv-comment" name="comment" className="st-input" defaultValue={s.fields?.comment ?? ""} placeholder="Arrived on time and fixed the tap quickly" />
       </label>
       <SubmitButton pendingLabel="Sending…" className="st-btn st-primary">Send review</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 
 export function ReplyForm({ reviewId }: { reviewId: string }) {
-  const [s, run] = useActionState<BookingState, FormData>(gReply, {});
+  const [s, run, runPending] = useActionState<BookingState, FormData>(gReply, {});
   if (s.done) return <p className="st-muted" role="status">{s.done}</p>;
   return (
-    <form action={run} className="st-stack" style={{ gap: 8 }}>
+    <KeepForm action={run} pending={runPending} className="st-stack" style={{ gap: 8 }}>
       <input type="hidden" name="review_id" value={reviewId} />
       <FormError error={s.error} network={s.network} title="Reply not sent" />
       <label className="st-field" htmlFor={`rr-${reviewId}`}>Reply to this review
@@ -142,7 +143,7 @@ export function ReplyForm({ reviewId }: { reviewId: string }) {
         {s.fieldErrors?.reply ? <span className="st-err" role="alert">{s.fieldErrors.reply}</span> : null}
       </label>
       <SubmitButton pendingLabel="Posting…" className="st-btn st-outline">Post reply</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 

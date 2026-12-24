@@ -23,7 +23,7 @@ export default async function VendorOverview(props: PageProps<"/vendor">) {
   // Waiting for approval: the "Thanks, your application is in" page.
   if (v.exists && v.status === "pending" && v.submittedAt && !v.suspended) {
     const supabase = await createClient();
-    const { data: me } = await supabase.from("vendors").select("business_name, state, area, city, category_id").eq("id", s.id).maybeSingle();
+    const { data: me } = await supabase.from("vendors").select("business_name, state, areas, city, category_id").eq("id", s.id).maybeSingle();
     const { data: cat } = me?.category_id ? await supabase.from("categories").select("name").eq("id", me.category_id).maybeSingle() : { data: null };
     return (
       <ProtoShell>
@@ -37,7 +37,7 @@ export default async function VendorOverview(props: PageProps<"/vendor">) {
               <div className="g" style={{ gridTemplateColumns: "auto 1fr", columnGap: 24, rowGap: 6 }}>
                 <span className="m">Business</span><b>{me?.business_name ?? "-"}</b>
                 <span className="m">Category</span><b>{cat?.name ?? "-"}</b>
-                <span className="m">Service area</span><b>{[me?.area, me?.city, me?.state].filter(Boolean).join(", ") || "-"}</b>
+                <span className="m">Service area</span><b>{[(me?.areas as string[] | null)?.join(", "), me?.city, me?.state].filter(Boolean).join(", ") || "-"}</b>
                 <span className="m">Submitted</span><b>{whenUi(v.submittedAt)}</b>
               </div>
             </div>
