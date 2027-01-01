@@ -952,6 +952,7 @@
   .dc .n > .nav-chk:checked ~ .r[style*="display: none"] + .r.hdr-user{padding-top:18px !important}
 }
 
-/* Loading: full skeleton only on the first load in a tab. Refreshes and later page changes get a quiet frame and the top bar. */
-html[data-seen] .dc .sk-root .skel{animation:none;opacity:.4}
-html[data-seen] .dc .sk-root .sk-body{visibility:hidden}
+/* Loading: the logo loader on the first load in a tab; the skeleton on refreshes and later page changes */
+.sk-later{display:none}
+html[data-seen] .sk-later{display:block}
+html[data-seen] .sk-first{display:none}
