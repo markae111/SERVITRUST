@@ -26,10 +26,10 @@ const ITEMS: { key: AdminKey; href: string; label: string; perm?: Perm; icon: Re
 // The signed-in admin layout from the UI. Only the pages the admin's role may open are listed.
 export async function AdminShell({ active, children }: { active?: AdminKey; children: React.ReactNode }) {
   const s = await requireRole("admin");
-  const role = await getAdminRole();
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [ver, dsp] = await Promise.all([
+  const [role, ver, dsp] = await Promise.all([
+    getAdminRole(),
     supabase.from("vendors").select("id", head).eq("status", "pending").not("submitted_at", "is", null),
     supabase.from("disputes").select("id", head).is("resolved_at", null),
   ]);

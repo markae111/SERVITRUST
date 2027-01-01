@@ -24,8 +24,7 @@ export const canDo = (role: AdminRole, p: Perm) => MAP[role] === "all" || (MAP[r
 
 // Use at the top of a page that only some admin roles may open.
 export async function requireAdminCan(p: Perm) {
-  const s = await requireRole("admin");
-  const role = await getAdminRole();
+  const [s, role] = await Promise.all([requireRole("admin"), getAdminRole()]);
   if (!canDo(role, p)) redirect("/admin");
   return { s, role };
 }

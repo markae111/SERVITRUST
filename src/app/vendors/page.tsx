@@ -29,7 +29,7 @@ export default async function FindServices(props: PageProps<"/vendors">) {
   const page = Math.max(1, Number(clean(sp.page, 4)) || 1);
 
   const supabase = await createClient();
-  const cats = await loadCats(supabase);
+  const [cats, areaGroups] = await Promise.all([loadCats(supabase), loadAreaGroups()]);
   const catName = new Map(cats.map((c) => [c.id, c.name]));
 
   // A search word matches the business name or the name of one of its services.
@@ -85,7 +85,7 @@ export default async function FindServices(props: PageProps<"/vendors">) {
   return (
     <ProtoShell>
       <div className="w find-page">
-        <SearchControls values={{ q, category, state, area, rating, avail, sort }} areaGroups={await loadAreaGroups()} cats={cats} count={total} title={title} active={active}>
+        <SearchControls values={{ q, category, state, area, rating, avail, sort }} areaGroups={areaGroups} cats={cats} count={total} title={title} active={active}>
           <div className="g">
             {res.error ? (
               <div className="state err" role="alert"><span className="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.5"></path></svg></span><h3>We could not load your results</h3><p>Check your connection and try again. Nothing was lost.</p><Link className="b" href={href(cur)}>Try again</Link></div>

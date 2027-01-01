@@ -17,8 +17,7 @@ const bt = { display: "inline-flex", alignItems: "center", textDecoration: "none
 
 export default async function VendorOverview(props: PageProps<"/vendor">) {
   const sp = await props.searchParams;
-  const s = await requireRole("vendor");
-  const v = await getVendorState();
+  const [s, v] = await Promise.all([requireRole("vendor"), getVendorState()]);
 
   // Waiting for approval: the "Thanks, your application is in" page.
   if (v.exists && v.status === "pending" && v.submittedAt && !v.suspended) {
@@ -85,9 +84,11 @@ export default async function VendorOverview(props: PageProps<"/vendor">) {
   const rows = (bk.data ?? []) as Booking[];
   const histRows = hist.data ?? [];
   const hids = histRows.map((h) => h.id as number);
-  const { data: pr } = hids.length ? await supabase.from("booking_proofs").select("booking_id, kind").in("booking_id", hids) : { data: [] };
   const custIds = [...new Set([...rows.map((b) => b.customer_id), ...(rv.data ?? []).map((r) => r.customer_id as string)])];
-  const { data: cn } = custIds.length ? await supabase.from("profiles").select("id, full_name").in("id", custIds) : { data: [] };
+  const [{ data: pr }, { data: cn }] = await Promise.all([
+    hids.length ? supabase.from("booking_proofs").select("booking_id, kind").in("booking_id", hids) : Promise.resolve({ data: [] as { booking_id: number; kind: string }[] }),
+    custIds.length ? supabase.from("profiles").select("id, full_name").in("id", custIds) : Promise.resolve({ data: [] as { id: string; full_name: string }[] }),
+  ]);
   const name = new Map((cn ?? []).map((c) => [c.id as string, custShort(c.full_name as string)]));
   const newReq = rows.filter((b) => vendStatus(b, now).group === "new");
   const upcoming = rows.filter((b) => ["agreed", "paid"].includes(b.status));

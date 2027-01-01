@@ -26,17 +26,19 @@ export type VendKey = "overview" | "bookings" | "services" | "availability" | "e
 // every item except Overview and Profile leads to the "opens after approval" page.
 export async function VendorShell({ active, children }: { active?: VendKey; children: React.ReactNode }) {
   const s = await requireRole("vendor");
-  const live = vendorIsLive(await getVendorState());
   const supabase = await createClient();
-  const [ph, un, um, nw] = await Promise.all([
+  // Everything the sidebar needs is fetched together, so it costs one trip to the database, not three.
+  const [vs, ph, un, um, nw] = await Promise.all([
+    getVendorState(),
     supabase.from("vendors").select("photo_path").eq("id", s.id).maybeSingle(),
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", s.id).eq("read", false),
-    live ? supabase.rpc("my_unread_by_booking") : Promise.resolve({ data: [] as { n: number }[] }),
-    live ? supabase.from("bookings").select("id", { count: "exact", head: true }).eq("vendor_id", s.id).eq("status", "requested").gt("respond_by", new Date().toISOString()) : Promise.resolve({ count: 0 }),
+    supabase.rpc("my_unread_by_booking"),
+    supabase.from("bookings").select("id", { count: "exact", head: true }).eq("vendor_id", s.id).eq("status", "requested").gt("respond_by", new Date().toISOString()),
   ]);
+  const live = vendorIsLive(vs);
   const photo = await vendorPhotoUrl(ph.data?.photo_path);
-  const msgs = ((um.data ?? []) as { n: number }[]).reduce((a, r) => a + Number(r.n), 0);
-  const counts: Record<string, number> = { bookings: nw.count ?? 0, messages: msgs, notifications: un.count ?? 0 };
+  const msgs = live ? ((um.data ?? []) as { n: number }[]).reduce((a, r) => a + Number(r.n), 0) : 0;
+  const counts: Record<string, number> = { bookings: live ? (nw.count ?? 0) : 0, messages: msgs, notifications: un.count ?? 0 };
   return (
     <div className="dc">
       <div className="d">
