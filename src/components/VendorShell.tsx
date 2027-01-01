@@ -74,7 +74,7 @@ export async function VendorShell({ active, children }: { active?: VendKey; chil
             </button>
           </form>
         </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="pw" style={{ flex: 1, minWidth: 0 }}>
           <AccountBar name={s.fullName} roleLabel="Vendor account" profileHref="/vendor/profile" profileLabel="Profile and verification" photo={photo} />
           <div style={{ padding: "32px 40px" }} className="g">{children}</div>
         </div>

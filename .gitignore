@@ -10,3 +10,5 @@ node_modules
 # TypeScript / Next.js generated
 *.tsbuildinfo
 next-env.d.ts
+*.zip
+.env*

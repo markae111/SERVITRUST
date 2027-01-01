@@ -911,6 +911,7 @@
 @media (min-width:861px){
   .dc .sb{display:flex !important;flex-direction:column;background:linear-gradient(180deg,#FFEED2 0%,#F8C68C 100%) !important;border-right:0 !important;box-shadow:none !important}
   .dc .sb .sb-name{color:#2A1B14 !important}
+  .dc .sb > a:first-child{background:transparent !important;box-shadow:none !important;border:0 !important}
   .dc .sb .sb-profile{background:rgba(255,255,255,.75) !important;border:1px solid #EDBE8C !important;border-radius:14px !important}
   .dc .sb .sb-profile > span:first-child{background:linear-gradient(135deg,#EE8B60,#B04A2A) !important;color:#fff !important}
   .dc .sb .sb-profile > span:last-child{color:#2A1B14 !important}
@@ -928,3 +929,29 @@
   .dc .sb .sb-out{display:flex !important;width:100%;margin:0;padding:12px;border:0 !important;border-top:1px solid #E8B27A !important;border-radius:0 !important;background:transparent;color:#A8401F !important;font-weight:600}
   .dc .sb .sb-out:hover{color:#7A2E10 !important;background:rgba(255,255,255,.5)}
 }
+
+/* Phones: boxes sit close to the screen edge with a small gap, and menu links have room to breathe */
+@media (max-width:700px){
+  .dc{--gut:12px}
+  .dc .w{padding-left:12px !important;padding-right:12px !important}
+  .dc .n{padding-left:14px !important;padding-right:14px !important}
+  .dc .d > div.pw{padding:0 !important}
+  .dc .d > div.pw > .g{padding:16px 12px 28px !important}
+  .dc .d > div:not(.sb):not(.pw){padding:16px 12px 28px !important}
+  .dc section[style*="clamp(16px"]{padding-left:12px !important;padding-right:12px !important}
+}
+@media (min-width:701px) and (max-width:860px){
+  .dc .d > div.pw{padding:0 !important}
+  .dc .d > div.pw > .g{padding:20px 20px 32px !important}
+}
+@media (max-width:860px){
+  /* hamburger menus: roomier links */
+  /* same link spacing as before; only the gap under the logo and hamburger row grows */
+  .dc .sb .nav-chk:checked ~ a:nth-of-type(2){margin-top:16px !important}
+  .dc .n > .nav-chk:checked ~ .r:first-of-type{padding-top:18px !important}
+  .dc .n > .nav-chk:checked ~ .r[style*="display: none"] + .r.hdr-user{padding-top:18px !important}
+}
+
+/* Loading: full skeleton only on the first load in a tab. Refreshes and later page changes get a quiet frame and the top bar. */
+html[data-seen] .dc .sk-root .skel{animation:none;opacity:.4}
+html[data-seen] .dc .sk-root .sk-body{visibility:hidden}

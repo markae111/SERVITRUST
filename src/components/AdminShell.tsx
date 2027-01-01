@@ -61,7 +61,7 @@ export async function AdminShell({ active, children }: { active?: AdminKey; chil
             </button>
           </form>
         </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="pw" style={{ flex: 1, minWidth: 0 }}>
           <AccountBar name={role === "super_admin" ? "Super admin" : s.fullName || ROLE_LABEL[role]} roleLabel="Admin account" profileHref="/admin" profileLabel="Admin overview" />
           <div style={{ padding: "32px 40px" }} className="g">{children}</div>
         </div>
