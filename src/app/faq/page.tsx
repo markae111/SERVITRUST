@@ -1,3 +1,4 @@
+import { customersOnly } from "@/lib/session";
 import "../prototype.css";
 import { ProtoShell } from "@/components/proto/ProtoShell";
 import { Faq } from "./Faq";
@@ -27,7 +28,8 @@ const GROUPS = [
   ] },
 ];
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  await customersOnly();
   return (
     <ProtoShell>
       <div className="w"><Faq groups={GROUPS} /></div>

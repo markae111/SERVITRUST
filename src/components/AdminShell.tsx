@@ -4,6 +4,7 @@ import { SB_COLOR } from "@/lib/sbColors";
 import "../app/prototype.css";
 import { requireRole } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { AccountBar } from "@/components/AccountBar";
 import { signOut } from "@/app/auth/actions";
 import { initials } from "@/components/Avatar";
 import { canDo, getAdminRole, ROLE_LABEL, type Perm } from "@/lib/admin";
@@ -60,7 +61,10 @@ export async function AdminShell({ active, children }: { active?: AdminKey; chil
             </button>
           </form>
         </div>
-        <div style={{ flex: 1, padding: "32px 40px" }} className="g">{children}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <AccountBar name={role === "super_admin" ? "Super admin" : s.fullName || ROLE_LABEL[role]} roleLabel="Admin account" profileHref="/admin" profileLabel="Admin overview" />
+          <div style={{ padding: "32px 40px" }} className="g">{children}</div>
+        </div>
       </div>
     </div>
   );

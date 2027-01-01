@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { VendorShell } from "@/components/VendorShell";
-import { ServiceModal, durLabel } from "@/components/vend/ServiceModal";
+import { ServiceModal } from "@/components/vend/ServiceModal";
+import { durLabel } from "@/lib/durations";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/session";
 import { naira } from "@/lib/format";

@@ -6,6 +6,7 @@ import { getVendorState, requireRole, vendorIsLive } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { initials, vendorPhotoUrl } from "@/components/Avatar";
+import { AccountBar } from "@/components/AccountBar";
 
 const ICON = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, className: "sb-ic" } as const;
 const ITEMS: { key: string; href: string; label: string; icon: React.ReactNode }[] = [
@@ -73,7 +74,10 @@ export async function VendorShell({ active, children }: { active?: VendKey; chil
             </button>
           </form>
         </div>
-        <div style={{ flex: 1, padding: "32px 40px" }} className="g">{children}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <AccountBar name={s.fullName} roleLabel="Vendor account" profileHref="/vendor/profile" profileLabel="Profile and verification" photo={photo} />
+          <div style={{ padding: "32px 40px" }} className="g">{children}</div>
+        </div>
       </div>
     </div>
   );

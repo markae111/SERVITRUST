@@ -1,10 +1,21 @@
 import "../app/prototype.css";
-import { BrandLoader } from "@/components/BrandLoader";
 
 const bar = (w: string | number, h = 14, mb = 0): React.CSSProperties => ({ width: w, height: h, marginBottom: mb });
 
 function Body() {
-  return <BrandLoader />;
+  return (
+    <div aria-busy="true" aria-label="Loading">
+      <span className="skel" style={bar(240, 30, 14)} />
+      <span className="skel" style={bar("60%", 14, 28)} />
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{ border: "1px solid var(--line)", borderRadius: 16, padding: 20, marginBottom: 16, background: "var(--surface)" }}>
+          <span className="skel" style={bar(180, 18, 14)} />
+          <span className="skel" style={bar("100%", 12, 10)} />
+          <span className="skel" style={bar("80%", 12)} />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 // With the sidebar (vendor and admin pages).
@@ -28,7 +39,7 @@ export function TopbarSkeleton() {
   return (
     <div className="dc">
       <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 32px", borderBottom: "1px solid var(--line)" }}>
-        <span className="skel" style={bar(130, 30)} /><span style={{ flex: 1 }} /><span className="skel" style={bar(90, 18)} /><span className="skel" style={bar(36, 36)} />
+        <span className="skel" style={bar(130, 30)} /><span style={{ flex: 1 }} /><span className="skel" style={bar(90, 18)} /><span className="skel" style={bar(42, 42)} />
       </div>
       <div style={{ padding: "32px 40px", maxWidth: 1100, margin: "0 auto" }}><Body /></div>
     </div>

@@ -37,6 +37,12 @@ export function homeFor(role: Role) {
   return role === "admin" ? "/admin" : role === "vendor" ? "/vendor" : "/customer";
 }
 
+// Public pages are for customers and visitors. A signed-in vendor or admin goes straight to their own side.
+export async function customersOnly() {
+  const s = await getSession();
+  if (s && !s.suspended && s.role !== "customer") redirect(homeFor(s.role));
+}
+
 // Use at the top of every private page and server action.
 export async function requireRole(role: Role): Promise<Session> {
   const s = await getSession();

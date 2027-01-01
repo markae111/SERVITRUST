@@ -2,7 +2,7 @@
 import "./prototype.css";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
+import { getSession, customersOnly } from "@/lib/session";
 import { naira } from "@/lib/format";
 import { initials } from "@/components/Avatar";
 import { loadCats, picFor } from "@/lib/home";
@@ -22,6 +22,7 @@ const Stars = ({ n }: { n: number }) => (
 );
 
 export default async function Home() {
+  await customersOnly();
   const session = await getSession();
   if (session && !session.suspended && session.role === "customer") return <CustomerHome session={session} />;
 

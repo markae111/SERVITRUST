@@ -856,7 +856,8 @@
 .bl-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;overflow:hidden;background:rgba(176,74,42,.12)}
 .bl-bar::before{content:"";position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,#B04A2A 40%,#F0B79B 70%,transparent);animation:bl-slide 1.1s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes bl-slide{0%{left:-40%}100%{left:100%}}
-.bl-wrap{display:grid;place-items:center;min-height:60vh;padding:40px 16px;animation:bl-in .35s ease .15s both}
+.bl-wrap{position:fixed;inset:0;z-index:9990;display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:16px;background:rgba(246,247,249,.92);animation:bl-fade .3s ease .15s both}
+@keyframes bl-fade{from{opacity:0}to{opacity:1}}
 @keyframes bl-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .bl-box{display:grid;justify-items:center;gap:18px;text-align:center}
 .bl-logo{position:relative;width:96px;height:96px;display:grid;place-items:center}
@@ -871,3 +872,59 @@
 .bl-dots span:nth-child(2){animation-delay:.15s}.bl-dots span:nth-child(3){animation-delay:.3s}
 @keyframes bl-dot{0%,80%,100%{opacity:.2}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.bl-bar::before,.bl-logo::before,.bl-logo::after,.bl-logo img,.bl-dots span{animation:none}.bl-wrap{animation:none}}
+
+/* Logout and account rows in the top navbar and sidebar menus: one consistent look */
+.dc .n .hdr-user form.hdr-logout{display:block;width:100%;margin:0}
+.dc .n .hdr-user .hdr-logout .hdr-out{width:100%;justify-content:flex-start;gap:10px;padding:10px 4px;border:0;background:none;border-radius:0;font:500 15px/1.3 Inter,system-ui,sans-serif}
+.dc .n .hdr-user > a.hdr-mobonly{padding:10px 4px;font:500 15px/1.3 Inter,system-ui,sans-serif;color:var(--ink-900);text-decoration:none}
+@media (max-width:860px){
+  .dc .n .hdr-user{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%}
+  .dc .n .hdr-user .hdr-logout{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+  /* sidebar shells: log out sits inside the hamburger menu, hidden while it is closed */
+  .dc .sb .nav-chk ~ form{width:100%;box-sizing:border-box;max-height:0;opacity:0;overflow:hidden;margin:0;transition:max-height .35s cubic-bezier(.4,0,.2,1),opacity .25s ease}
+  .dc .sb .nav-chk:checked ~ form{max-height:80px;opacity:1}
+  .dc .sb .sb-out{margin-top:0;padding:12px 12px}
+}
+@media (max-width:860px){.dc .sb .sb-out{color:var(--primary);font-weight:600;border-top:1px solid var(--line);padding:14px 12px}}
+/* Mobile: match the desktop structure, stacked neatly, nothing wider than the screen */
+@media (max-width:700px){
+  .dc, .dc .d{max-width:100vw;overflow-x:clip}
+  .dc .d > :not(.sb){min-width:0;padding-left:16px !important;padding-right:16px !important;box-sizing:border-box}
+  .dc img, .dc video, .dc svg{max-width:100%}
+  .dc h1{font-size:clamp(22px,6vw,28px);line-height:1.2;overflow-wrap:anywhere}
+  .dc h2, .dc h3{overflow-wrap:anywhere}
+  .dc [style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr) !important}
+  .dc input:not([type=checkbox]):not([type=radio]), .dc select, .dc textarea{max-width:100%;box-sizing:border-box;font-size:16px}
+  .dc .r{flex-wrap:wrap}
+  .dc .b, .dc .o{min-height:44px}
+}
+/* Desktop vendor and admin: account menu in a slim top bar, Log out lives inside it */
+.dc .acct-bar{display:flex;justify-content:flex-end;align-items:center;height:64px;padding:0 40px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.dc .acct-bar .hdr-me-btn{padding:3px 12px 3px 3px}
+.dc .acct-bar .acct-first{font-size:14px;color:var(--ink-900)}
+.dc .acct-bar .hdr-av{width:38px;height:38px;font-size:14px}
+@media (max-width:860px){.dc .acct-bar{display:none}}
+/* Sidebar: full-size box that lines up with the page (it used to overlap the page by about 30px) */
+@media (min-width:861px){.dc .d > .sb{flex:none;box-sizing:border-box;width:262px}.dc .d > div:not(.sb){margin-left:262px}}
+
+/* Desktop sidebar: soft peach panel, and the active page is a bordered pill that reaches the page */
+@media (min-width:861px){
+  .dc .sb{display:flex !important;flex-direction:column;background:linear-gradient(180deg,#FFEED2 0%,#F8C68C 100%) !important;border-right:0 !important;box-shadow:none !important}
+  .dc .sb .sb-name{color:#2A1B14 !important}
+  .dc .sb .sb-profile{background:rgba(255,255,255,.75) !important;border:1px solid #EDBE8C !important;border-radius:14px !important}
+  .dc .sb .sb-profile > span:first-child{background:linear-gradient(135deg,#EE8B60,#B04A2A) !important;color:#fff !important}
+  .dc .sb .sb-profile > span:last-child{color:#2A1B14 !important}
+  .dc .sb > a:not(:first-child){color:#5A4034 !important;border-left:0 !important;border-radius:12px !important;transition:background-color .18s ease,color .18s ease,padding-left .18s ease}
+  .dc .sb > a:not(.on):not(:first-child) .sb-ic{color:#B8502A !important}
+  .dc .sb > a:not(.on):not(:first-child):hover{background:rgba(255,255,255,.6) !important;color:#A8401F !important;padding-left:18px !important}
+  .dc .sb > a .nb,.dc .sb > a[href] .nb,.dc .sb a[href*="/messages"] .nb,.dc .sb a[href*="/notifications"] .nb,.dc .sb a[href*="/bookings"] .nb{background:#D9582B !important;color:#fff !important;box-shadow:none !important}
+  .dc .sb > a.on{position:relative;width:calc(100% + 16px) !important;max-width:none !important;margin-right:-16px !important;padding-right:28px !important;box-sizing:border-box;overflow:visible !important;border-radius:999px 0 0 999px !important;background:#F6F7F9 !important;color:#A8401F !important;font-weight:700;border:0 !important;box-shadow:none !important}
+  .dc .sb > a.on::before,.dc .sb > a.on::after{content:"";display:block !important;background:none !important;position:absolute;right:0;width:22px;height:22px;pointer-events:none}
+  .dc .sb > a.on::before{top:-22px;border-bottom-right-radius:22px;box-shadow:8px 8px 0 8px #F6F7F9}
+  .dc .sb > a.on::after{bottom:-22px;border-top-right-radius:22px;box-shadow:8px -8px 0 8px #F6F7F9}
+  .dc .sb > a.on .sb-ic{color:#E8622C !important}
+  /* Log out sits at the bottom of the sidebar */
+  .dc .sb > form{margin-top:auto;padding-top:16px}
+  .dc .sb .sb-out{display:flex !important;width:100%;margin:0;padding:12px;border:0 !important;border-top:1px solid #E8B27A !important;border-radius:0 !important;background:transparent;color:#A8401F !important;font-weight:600}
+  .dc .sb .sb-out:hover{color:#7A2E10 !important;background:rgba(255,255,255,.5)}
+}

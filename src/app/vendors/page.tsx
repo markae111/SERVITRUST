@@ -1,3 +1,4 @@
+import { customersOnly } from "@/lib/session";
 import Link from "next/link";
 import "../prototype.css";
 import { ProtoShell } from "@/components/proto/ProtoShell";
@@ -17,6 +18,7 @@ const clean = (v: string | string[] | undefined, max = 60) =>
 type Row = { id: string; business_name: string; bio: string | null; city: string | null; areas?: string[] | null; starting_price: number | null; category_id: number | null; photo_path?: string | null };
 
 export default async function FindServices(props: PageProps<"/vendors">) {
+  await customersOnly();
   const sp = await props.searchParams;
   const q = clean(sp.q);
   const area = clean(sp.area, 40);

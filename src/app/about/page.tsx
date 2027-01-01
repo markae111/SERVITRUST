@@ -1,10 +1,12 @@
+import { customersOnly } from "@/lib/session";
 import Link from "next/link";
 import "../prototype.css";
 import { ProtoShell } from "@/components/proto/ProtoShell";
 
 export const metadata = { title: "About us · ServiTrust" };
 
-export default function About() {
+export default async function About() {
+  await customersOnly();
   return (
     <ProtoShell>
       <div className="w"><div style={{ maxWidth: "860px", margin: "0 auto" }} className="g"><div><span className="t">About us</span><h1 className="h1" style={{ fontSize: "40px", margin: "14px 0" }}>Trusted services. Better living.</h1><p style={{ fontSize: "18px", color: "var(--ink-600)", margin: "0" }}>ServiTrust helps people find reliable local vendors, and helps good vendors find customers. Every vendor is verified, every payment is protected and every job can be reviewed.</p></div>

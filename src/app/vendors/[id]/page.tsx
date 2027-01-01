@@ -5,7 +5,7 @@ import { ProtoShell } from "@/components/proto/ProtoShell";
 import { initials } from "@/components/Avatar";
 import type { Trust } from "@/components/TrustBadge";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
+import { getSession, customersOnly } from "@/lib/session";
 import { Gallery } from "./Gallery";
 import { TrustCard } from "./TrustCard";
 const durText = (m?: number | null) => (m ? (m % 60 === 0 ? `${m / 60} hr${m === 60 ? "" : "s"}` : m < 60 ? `${m} min` : `${(m / 60).toFixed(1)} hrs`) : "Not set");
@@ -22,6 +22,7 @@ export async function generateMetadata(props: PageProps<"/vendors/[id]">) {
 }
 
 export default async function VendorProfile(props: PageProps<"/vendors/[id]">) {
+  await customersOnly();
   const { id } = await props.params;
   if (!UUID.test(id)) notFound();
   const supabase = await createClient();

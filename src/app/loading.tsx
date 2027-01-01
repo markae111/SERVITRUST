@@ -1,5 +1,5 @@
-import { BrandLoader } from "@/components/BrandLoader";
+import { TopbarSkeleton } from "@/components/PageSkeleton";
 
 export default function Loading() {
-  return <BrandLoader />;
+  return <TopbarSkeleton />;
 }

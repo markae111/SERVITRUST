@@ -4,12 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { DURATIONS } from "@/lib/durations";
 import { PHOTO_TYPES } from "@/lib/photos";
 import { saveService } from "@/app/vendor/services/actions";
 
 export type Svc = { id?: string; name: string; price: number | null; duration: number | null; description: string; included: string; warranty: number };
-export const DURATIONS: [number, string][] = [[30, "30 min"], [60, "1 hr"], [120, "2 hrs"], [180, "3 hrs"], [240, "Half day"], [480, "Full day"]];
-export const durLabel = (m: number | null) => (m == null ? "Not set" : (DURATIONS.find((d) => d[0] === m)?.[1] ?? `${m} min`));
 
 // "New service" and "Edit service" from the UI, as a window over the page.
 export function ServiceModal({ userId, value }: { userId: string; value?: Svc }) {
