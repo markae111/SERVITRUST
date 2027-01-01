@@ -952,6 +952,44 @@
   .dc .n > .nav-chk:checked ~ .r[style*="display: none"] + .r.hdr-user{padding-top:18px !important}
 }
 
+/* Customer pages put their own padded wrapper inside the shell's: drop the inner one on phones and tablets so the gap is not doubled */
+@media (max-width:860px){
+  .dc .d > div:not(.sb):not(.pw) > div.g[style*="32px 40px"], .dc .d > .pw > .g > div[style*="32px 40px"]{padding:0 !important}
+}
+/* Mid-width laptops: tables inside cards fit without sideways scrolling */
+@media (min-width:861px) and (max-width:1240px){
+  .dc .tb th, .dc .tb td{padding-left:8px !important;padding-right:8px !important;font-size:13px}
+  .dc .tb td .t, .dc .tb th .t{white-space:normal}
+}
+
+/* Availability: weekly hours as labelled rows that stack cleanly on a phone */
+.dc .av-list{display:grid;gap:0}
+.dc .av-row{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.dc .av-row:first-child{border-top:0}
+.dc .av-day{align-self:center}
+.dc .av-f{display:grid;gap:4px;min-width:0}
+.dc .av-lab{font-size:12px;color:var(--ink-500)}
+.dc .av-f input.i{width:100% !important;min-width:0;max-width:100%;box-sizing:border-box}
+.dc .av-closed{display:flex;align-items:center;gap:8px;align-self:center;font-size:14px;white-space:nowrap}
+.dc .av-closed input{width:20px;height:20px;margin:0}
+@media (max-width:700px){
+  .dc .av-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px;align-items:start}
+  .dc .av-day{grid-column:1;grid-row:1}
+  .dc .av-closed{grid-column:2;grid-row:1;justify-self:end}
+}
+
+/* Small phones: step tracker labels stay on one line, and buttons never push past their card */
+@media (max-width:420px){
+  .dc .steps li{flex:none;gap:6px}
+  .dc .steps li:not(:last-child){flex:1 1 0;min-width:0}
+  .dc .steps li:last-child{flex:none}
+  .dc .steps li span, .dc .steps li.now span{display:none}
+  .dc .steps li:not(:last-child)::after{min-width:6px;margin:0 4px}
+}
+@media (max-width:700px){
+  .dc a.b,.dc button.b,.dc a.o,.dc button.o{max-width:100%;box-sizing:border-box;white-space:normal;text-align:center}
+}
+
 /* Loading: the logo loader on the first load in a tab; the skeleton on refreshes and later page changes */
 .sk-later{display:none}
 html[data-seen] .sk-later{display:block}

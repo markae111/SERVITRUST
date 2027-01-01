@@ -32,20 +32,19 @@ export default async function Availability(props: PageProps<"/vendor/availabilit
       {err ? <div className="banner err" role="alert"><div><b>Not saved</b>{err}</div></div> : null}
       <form id="avail" action={saveAvailUi} />
       <div className="c"><h2 className="h2">Weekly hours</h2>
-        <table className="tb"><tbody>
-          <tr><th>Day</th><th>Open</th><th>Close</th><th>Closed</th></tr>
+        <div className="av-list">
           {DAY_ORDER.map((d) => {
             const h = hours.get(d);
             return (
-              <tr key={d}>
-                <td>{DAYS[d]}</td>
-                <td><input form="avail" className="i" type="time" name={`opens_${d}`} defaultValue={h ? hhmm(h.opens as string) : ""} aria-label={`${DAYS[d]} open`} /></td>
-                <td><input form="avail" className="i" type="time" name={`closes_${d}`} defaultValue={h ? hhmm(h.closes as string) : ""} aria-label={`${DAYS[d]} close`} /></td>
-                <td><input form="avail" type="checkbox" name={`closed_${d}`} defaultChecked={!h} aria-label={`${DAYS[d]} closed`} /></td>
-              </tr>
+              <div key={d} className="av-row">
+                <b className="av-day">{DAYS[d]}</b>
+                <label className="av-f"><span className="av-lab">Opens</span><input form="avail" className="i" type="time" name={`opens_${d}`} defaultValue={h ? hhmm(h.opens as string) : ""} aria-label={`${DAYS[d]} open`} /></label>
+                <label className="av-f"><span className="av-lab">Closes</span><input form="avail" className="i" type="time" name={`closes_${d}`} defaultValue={h ? hhmm(h.closes as string) : ""} aria-label={`${DAYS[d]} close`} /></label>
+                <label className="av-closed"><input form="avail" type="checkbox" name={`closed_${d}`} defaultChecked={!h} aria-label={`${DAYS[d]} closed`} />Closed</label>
+              </div>
             );
           })}
-        </tbody></table>
+        </div>
       </div>
       <div className="g" style={{ gridTemplateColumns: "1fr 1fr", alignItems: "start" }}>
         <form action={blockDate} className="c g"><FormMemory id="block" /><h2 className="h2" style={{ margin: 0 }}>Blocked dates</h2>

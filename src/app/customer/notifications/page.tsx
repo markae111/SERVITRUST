@@ -48,7 +48,7 @@ export default async function CustomerNotifications(props: PageProps<"/customer/
             <div className="state" style={{ margin: 20 }}><span className="ico" /><h3>You are all caught up</h3><p>New booking updates, messages and payment alerts will show up here.</p>{onlyUnread ? <Link className="o" href="/customer/notifications">Show all notifications</Link> : null}</div>
           ) : null}
         </div>
-        <p className="m" style={{ margin: 0, fontSize: 13 }}>Notifications are kept for 60 days. Email alerts can be changed in <Link href="/customer/profile" style={{ textDecoration: "underline" }}>Profile and settings</Link>.</p>
+        <p className="m" style={{ margin: 0, fontSize: 13 }}>Notifications are kept for 60 days.</p>
       </div>
     </CustomerShell>
   );

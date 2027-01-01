@@ -59,7 +59,7 @@ export default async function VendorNotifications(props: PageProps<"/vendor/noti
         })}
         {!rows.length && !error ? <div className="state" style={{ margin: 20 }}><span className="ico" /><h3>You are all caught up</h3><p>New booking updates, messages and payment alerts will show up here.</p>{only ? <Link className="o" href="/vendor/notifications">Show all notifications</Link> : null}</div> : null}
       </div>
-      <p className="m" style={{ margin: 0, fontSize: 13 }}>Notifications are kept for 60 days. Email alerts can be changed in <Link href="/vendor/profile" style={{ textDecoration: "underline" }}>Profile and verification</Link>.</p>
+      <p className="m" style={{ margin: 0, fontSize: 13 }}>Notifications are kept for 60 days.</p>
     </VendorShell>
   );
 }
